@@ -1,5 +1,7 @@
 # Personal Website
 
+View at https://dastratakos.github.io/.
+
 ## Getting Started
 
 ```bash

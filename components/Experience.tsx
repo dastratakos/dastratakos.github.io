@@ -23,7 +23,7 @@ export default function Experience() {
                 <p className="text-lg text-gray-600 dark:text-gray-400 font-medium">
                   {exp.company}
                 </p>
-                <ul className="list-disc list-inside space-y-2 mt-4 text-gray-600 dark:text-gray-300">
+                <ul className="list-disc list-outside space-y-2 mt-4 text-gray-600 dark:text-gray-300 pl-6">
                   {exp.description.map((item, i) => (
                     <li key={i} className="leading-relaxed">
                       {item}

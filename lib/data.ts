@@ -157,7 +157,7 @@ export const projects: Project[] = [
 export const skills: SkillCategory[] = [
   {
     name: 'Languages',
-    items: ['Python', 'C++', 'TypeScript', 'Go', 'Swift', 'C', 'SQL', 'HTML', 'CSS', 'LaTeX'],
+    items: ['Python', 'C++', 'TypeScript', 'Go', 'Swift', 'C', 'SQL'],
   },
   {
     name: 'AI/ML',

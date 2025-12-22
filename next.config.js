@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'export',
-  images: {
+  assets: {
     unoptimized: true, // Required for static export
   },
   trailingSlash: true, // GitHub Pages compatibility

@@ -31,7 +31,7 @@ export default function Hero() {
           <div className="relative w-full aspect-[4/5] max-w-md mx-auto lg:max-w-none lg:w-full">
             <div className="relative w-full h-full rounded-lg overflow-hidden">
               <Image
-                src="/images/headshot.jpeg"
+                src="/assets/headshot.jpeg"
                 alt={personalInfo.name}
                 fill
                 className="object-cover"

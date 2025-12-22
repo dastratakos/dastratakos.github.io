@@ -10,7 +10,7 @@ export default function Personal() {
           {/* Image on left for desktop, top for mobile */}
           <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden">
             <Image
-              src="/images/backhand.jpeg"
+              src="/assets/backhand.jpeg"
               alt="Tennis action"
               fill
               className="object-cover"

@@ -26,7 +26,6 @@ export interface PersonalInfo {
   social: {
     github?: string
     linkedin?: string
-    twitter?: string
   }
 }
 
@@ -38,7 +37,6 @@ export const personalInfo: PersonalInfo = {
   social: {
     github: 'https://github.com/deanstratakos',
     linkedin: 'https://linkedin.com/in/deanstratakos',
-    twitter: 'https://twitter.com/deanstratakos',
   },
 }
 

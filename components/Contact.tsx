@@ -36,16 +36,6 @@ export default function Contact() {
                 LinkedIn
               </a>
             )}
-            {personalInfo.social.twitter && (
-              <a
-                href={personalInfo.social.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                Twitter
-              </a>
-            )}
           </div>
         </div>
       </div>

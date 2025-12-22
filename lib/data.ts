@@ -31,97 +31,142 @@ export interface PersonalInfo {
 
 export const personalInfo: PersonalInfo = {
   name: 'Dean Stratakos',
-  headline: 'Software Engineer',
-  valueProposition: 'Building systems that scale. Focused on ownership, clarity, and thoughtful engineering.',
-  email: 'dean@example.com',
+  headline: 'Software Engineer • Stanford MS AI',
+  valueProposition: 'Building high-performance systems and AI with clean software design and thoughtful UX.',
+  email: 'dastratakos@gmail.com',
   social: {
-    github: 'https://github.com/deanstratakos',
-    linkedin: 'https://linkedin.com/in/deanstratakos',
+    github: 'https://github.com/dastratakos',
+    linkedin: 'https://linkedin.com/in/dean-stratakos',
   },
 }
 
 export const aboutText = `
-I'm a software engineer who believes in building systems that last. My approach centers on ownership—taking responsibility for the full lifecycle of what I build, from initial design through deployment and maintenance.
+I'm a software engineer at Five Rings, where I design and optimize high-performance trading systems in C++ and Python. I lead our company-wide AI initiative, building internal tools that leverage firm knowledge and accelerate developer productivity.
+
+Previously, I interned at Apple and Citadel, working on everything from Siri personalization features to TCP recovery mechanisms for trading platforms. I hold an M.S. in Computer Science (AI) and B.S. in Computer Science (Systems) from Stanford, where I was a member of the varsity tennis team.
 
 I think in systems, not just features. Every decision has downstream effects, and understanding those connections leads to better architecture and fewer surprises. I value clarity in code, communication, and problem-solving.
 
-When I'm not coding, you'll find me on the tennis court. The game teaches patience, strategy, and the importance of fundamentals—lessons that translate directly to engineering.
+When I'm not coding, you'll find me on the tennis court. The game has taught me patience, strategy, and the importance of fundamentals—lessons that translate directly to engineering.
 `.trim()
 
 export const experiences: Experience[] = [
   {
-    title: 'Senior Software Engineer',
-    company: 'Tech Company',
-    period: '2022 - Present',
+    title: 'Software Developer',
+    company: 'Five Rings',
+    period: 'Aug 2023 - Present',
     description: [
-      'Led development of core platform features serving millions of users',
-      'Architected scalable data pipelines reducing processing time by 60%',
-      'Mentored team members and established engineering best practices',
+      'Led the company-wide AI initiative, building internal tools—such as an in-house Claude Code—to leverage firm knowledge and accelerate developer productivity.',
+      'Designed, developed, and optimized high-performance trading system components in C++ and Python, including order-placing robots, asset pricing engines, market-data bridges, and message transport infrastructure.',
+      'Partnered closely with traders and quantitative researchers to define technical roadmaps and deliver production-grade systems.',
+      'Coordinated with trading operations to plan safe deployments, including release and rollback strategies.',
+      'Ran the 2024 summer internship program, managing 24 developer interns and 11 mentors; delivered architecture and C++ lectures, scoped projects, assigned tasks, and conducted code reviews.',
+      'Mentored two interns during the 2024 winter internship.',
     ],
-    technologies: ['TypeScript', 'React', 'Node.js', 'AWS', 'PostgreSQL'],
+    technologies: ['AI Engineering', 'C++', 'Python', 'SQL'],
   },
   {
-    title: 'Software Engineer',
-    company: 'Startup Inc',
-    period: '2020 - 2022',
+    title: 'Software Engineering Intern, Siri Information Intelligence',
+    company: 'Apple',
+    period: 'Jun 2022 - Sep 2022',
     description: [
-      'Built customer-facing features from concept to production',
-      'Improved application performance by 40% through optimization',
-      'Collaborated with design and product teams on user experience',
+      'Coordinated delivery of three new Siri personalization features across five cross-functional teams.',
     ],
-    technologies: ['JavaScript', 'React', 'Python', 'Django', 'Docker'],
+    technologies: [],
   },
   {
-    title: 'Software Engineer',
-    company: 'Agency',
-    period: '2018 - 2020',
+    title: 'Software Engineering Intern, Market Connectivity',
+    company: 'Citadel',
+    period: 'Jun 2021 - Aug 2021',
     description: [
-      'Developed web applications for diverse client needs',
-      'Worked across the full stack with focus on frontend excellence',
-      'Delivered projects on time and within budget constraints',
+      'Redesigned the TCP recovery mechanism between market gateway and connector nodes on Citadel\'s internal trading platform.',
     ],
-    technologies: ['JavaScript', 'Vue.js', 'PHP', 'MySQL'],
+    technologies: [],
+  },
+  {
+    title: 'Algorithms R&D Intern, Advanced Computation Group',
+    company: 'Apple',
+    period: 'Oct 2020 - Jan 2021',
+    description: [
+      'Computed per-pixel parallax values for iPhone video using LiDAR depth data.',
+      'Built visualization tools using Matplotlib and OpenCV.',
+      'Implemented a homography estimation algorithm to identify outliers.',
+    ],
+    technologies: ['Python', 'Matplotlib', 'OpenCV'],
+  },
+  {
+    title: 'Software Engineering Intern, Platform Triage',
+    company: 'Apple',
+    period: 'Jun 2020 - Sep 2020',
+    description: [
+      'Improved the performance, scalability, and maintainability of a machine learning clustering algorithm that groups duplicate kernel panic reports.',
+      'Achieved cluster efficiency ARIs of 84-89% for two new data slices.',
+    ],
+    technologies: ['Machine Learning', 'Python'],
+  },
+  {
+    title: 'Software Engineering Intern',
+    company: 'Quadric',
+    period: 'Jun 2019 - Aug 2019',
+    description: [
+      'Designed the back end for six CNN layers in a C++ based intermediate language on a specialized edge-computing hardware architecture.',
+    ],
+    technologies: ['C++', 'Deep Learning'],
   },
 ]
 
 export const projects: Project[] = [
   {
-    title: 'Distributed System Architecture',
-    description: 'Designed and implemented a microservices architecture handling high-throughput data processing with fault tolerance and horizontal scaling.',
-    technologies: ['Go', 'Kubernetes', 'gRPC', 'Redis', 'PostgreSQL'],
+    title: 'Classy',
+    description: 'Built a social app for courses with a React Native frontend and Firestore backend. Published on both the Apple App Store and Google Play Store.',
+    technologies: ['TypeScript', 'Python', 'React Native', 'Firestore'],
   },
   {
-    title: 'Real-time Analytics Platform',
-    description: 'Built a dashboard for real-time metrics visualization with sub-second latency using WebSockets and optimized data aggregation.',
-    technologies: ['TypeScript', 'React', 'Node.js', 'WebSockets', 'TimescaleDB'],
+    title: 'Sarcasm Detection',
+    description: 'Fine-tuned ALBERT and XLNet models on the SARC dataset for sarcasm detection.',
+    technologies: ['Python', 'ALBERT', 'XLNet', 'NLP'],
   },
   {
-    title: 'Developer Tooling',
-    description: 'Created internal tools that improved developer productivity by automating repetitive tasks and providing better visibility into system health.',
-    technologies: ['Python', 'FastAPI', 'React', 'Docker'],
+    title: 'Pintos',
+    description: 'Implemented threading, user programs, system calls, priority scheduling, and a file system for an instructional OS.',
+    technologies: ['C', 'Operating Systems'],
+  },
+  {
+    title: 'Face Mask Detection',
+    description: 'Built and evaluated ML models for automated face-mask detection.',
+    technologies: ['Python', 'Machine Learning'],
+  },
+  {
+    title: 'Photo Sharing Web Application',
+    description: 'Designed and implemented a full-stack photo sharing web application.',
+    technologies: ['JavaScript', 'HTML', 'CSS'],
   },
 ]
 
 export const skills: SkillCategory[] = [
   {
     name: 'Languages',
-    items: ['TypeScript', 'JavaScript', 'Python', 'Go', 'Java'],
-  },
-  {
-    name: 'Infrastructure',
-    items: ['AWS', 'Docker', 'Kubernetes', 'Terraform', 'CI/CD'],
-  },
-  {
-    name: 'Frontend',
-    items: ['React', 'Next.js', 'Tailwind CSS', 'TypeScript'],
+    items: ['Python', 'C++', 'TypeScript', 'Go', 'Swift', 'C', 'SQL', 'HTML', 'CSS', 'LaTeX'],
   },
   {
     name: 'AI/ML',
-    items: ['PyTorch', 'TensorFlow', 'LangChain', 'OpenAI API'],
+    items: ['PyTorch', 'TensorFlow', 'NumPy', 'Pandas', 'Matplotlib', 'scikit-learn'],
   },
   {
-    name: 'Tooling',
-    items: ['Git', 'PostgreSQL', 'Redis', 'GraphQL', 'REST APIs'],
+    name: 'Infrastructure',
+    items: ['AWS', 'Azure', 'GCP', 'Docker'],
+  },
+  {
+    name: 'Frontend',
+    items: ['React', 'Next.js', 'Expo', 'Svelte'],
+  },
+  {
+    name: 'Databases',
+    items: ['MySQL', 'MongoDB'],
+  },
+  {
+    name: 'Tools',
+    items: ['Git', 'Xcode', 'Android Studio'],
   },
 ]
 

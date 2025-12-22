@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { experiences } from '@/lib/data'
 
 export default function Experience() {
@@ -20,9 +21,21 @@ export default function Experience() {
                     {exp.period}
                   </span>
                 </div>
-                <p className="text-lg text-gray-600 dark:text-gray-400 font-medium">
-                  {exp.company}
-                </p>
+                <div className="flex items-center gap-3">
+                  {exp.logo && (
+                    <div className="relative w-8 h-8 flex-shrink-0">
+                      <Image
+                        src={exp.logo}
+                        alt={`${exp.company} logo`}
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                  )}
+                  <p className="text-lg text-gray-600 dark:text-gray-400 font-medium">
+                    {exp.company}
+                  </p>
+                </div>
                 <ul className="list-disc list-outside space-y-2 mt-4 text-gray-600 dark:text-gray-300 pl-6">
                   {exp.description.map((item, i) => (
                     <li key={i} className="leading-relaxed">

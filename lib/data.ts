@@ -4,6 +4,7 @@ export interface Experience {
   period: string
   description: string[]
   technologies?: string[]
+  logo?: string
 }
 
 export interface Project {
@@ -55,6 +56,7 @@ export const experiences: Experience[] = [
     title: 'Software Developer',
     company: 'Five Rings',
     period: 'Aug 2023 - Present',
+    logo: '/assets/experience/five-rings_logo.png',
     description: [
       'Led the company-wide AI initiative, building internal tools—such as an in-house Claude Code—to leverage firm knowledge and accelerate developer productivity.',
       'Designed, developed, and optimized high-performance trading system components in C++ and Python, including order-placing robots, asset pricing engines, market-data bridges, and message transport infrastructure.',
@@ -69,6 +71,7 @@ export const experiences: Experience[] = [
     title: 'Software Engineering Intern, Siri Information Intelligence',
     company: 'Apple',
     period: 'Jun 2022 - Sep 2022',
+    logo: '/assets/experience/apple_logo.png',
     description: [
       'Coordinated delivery of three new Siri personalization features across five cross-functional teams.',
     ],
@@ -78,6 +81,7 @@ export const experiences: Experience[] = [
     title: 'Software Engineering Intern, Market Connectivity',
     company: 'Citadel',
     period: 'Jun 2021 - Aug 2021',
+    logo: '/assets/experience/citadel_logo.png',
     description: [
       'Redesigned the TCP recovery mechanism between market gateway and connector nodes on Citadel\'s internal trading platform.',
     ],
@@ -87,6 +91,7 @@ export const experiences: Experience[] = [
     title: 'Algorithms R&D Intern, Advanced Computation Group',
     company: 'Apple',
     period: 'Oct 2020 - Jan 2021',
+    logo: '/assets/experience/apple_logo.png',
     description: [
       'Computed per-pixel parallax values for iPhone video using LiDAR depth data.',
       'Built visualization tools using Matplotlib and OpenCV.',
@@ -98,6 +103,7 @@ export const experiences: Experience[] = [
     title: 'Software Engineering Intern, Platform Triage',
     company: 'Apple',
     period: 'Jun 2020 - Sep 2020',
+    logo: '/assets/experience/apple_logo.png',
     description: [
       'Improved the performance, scalability, and maintainability of a machine learning clustering algorithm that groups duplicate kernel panic reports.',
       'Achieved cluster efficiency ARIs of 84-89% for two new data slices.',
@@ -108,6 +114,7 @@ export const experiences: Experience[] = [
     title: 'Software Engineering Intern',
     company: 'Quadric',
     period: 'Jun 2019 - Aug 2019',
+    logo: '/assets/experience/quadric_logo.png',
     description: [
       'Designed the back end for six CNN layers in a C++ based intermediate language on a specialized edge-computing hardware architecture.',
     ],

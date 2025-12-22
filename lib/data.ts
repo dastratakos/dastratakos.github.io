@@ -5,6 +5,7 @@ export interface Experience {
   description: string[]
   technologies?: string[]
   logo?: string
+  github?: string
 }
 
 export interface Project {
@@ -12,6 +13,7 @@ export interface Project {
   description: string
   technologies: string[]
   link?: string
+  github?: string
 }
 
 export interface SkillCategory {
@@ -92,6 +94,7 @@ export const experiences: Experience[] = [
     company: 'Apple',
     period: 'Oct 2020 - Jan 2021',
     logo: '/assets/experience/apple_logo.png',
+    github: 'https://github.com/dastratakos/Homography-Estimation',
     description: [
       'Computed per-pixel parallax values for iPhone video using LiDAR depth data.',
       'Built visualization tools using Matplotlib and OpenCV.',
@@ -142,11 +145,13 @@ export const projects: Project[] = [
     title: 'Face Mask Detection',
     description: 'Built and evaluated ML models for automated face-mask detection.',
     technologies: ['Python', 'Machine Learning'],
+    github: 'https://github.com/dastratakos/Face-Mask-Detection',
   },
   {
     title: 'Photo Sharing Web Application',
     description: 'Designed and implemented a full-stack photo sharing web application.',
     technologies: ['JavaScript', 'HTML', 'CSS'],
+    github: 'https://github.com/dastratakos/Photo-Sharing-Web-Application',
   },
 ]
 

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dean Stratakos</title>
+<meta name="description" content="Dean Stratakos, co-founder and CTO of Vespin. Stanford CS, former varsity tennis, previously at Five Rings.">
+<meta name="theme-color" content="#0d1410">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /*
+    Court geometry: 78 ft long, 36 ft wide (doubles), 27 ft wide (singles).
+    Alleys are 4.5 / 36 = 12.5% of the width. Service lines sit 18 ft from
+    each baseline, the net at 39 ft. Baselines are drawn twice as heavy as the
+    other lines, as on a real court.
+  */
+  :root {
+    --ink: #0d1410;
+    --ink-2: #111a15;
+    --paper: #e8e6dd;
+    --muted: #8b958d;
+    --faint: #5c665f;
+    --line: rgba(232, 230, 221, .17);
+    --line-strong: rgba(232, 230, 221, .42);
+    --optic: #d9ef4b;
+
+    --court-max: 1180px;
+    --alley: 12.5%;
+    --gutter: clamp(18px, 3.2vw, 48px);
+
+    --sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+    --ease: cubic-bezier(.22, .7, 0, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--optic); color: var(--ink); }
+
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--line-strong); transition: text-decoration-color .2s; }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; border-radius: 2px; }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+  .wrap { width: min(var(--court-max), calc(100% - 2 * var(--gutter))); margin: 0 auto; }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .top .mark { font-weight: 600; font-size: 15px; letter-spacing: .01em; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .top nav { display: flex; gap: 4px; }
+  .top nav a { font-size: 14px; color: var(--muted); text-decoration: none; padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; transition: color .2s; }
+  .top nav a:hover { color: var(--paper); }
+
+  /* Hero, behind the baseline */
+  .hero { padding: clamp(56px, 11vh, 132px) 0 clamp(48px, 8vh, 96px); }
+  .hero h1 {
+    margin: 0;
+    font-weight: 500;
+    font-variation-settings: "wdth" 72;
+    font-size: clamp(60px, 13.4vw, 176px);
+    line-height: .88;
+    letter-spacing: -.025em;
+  }
+  .hero h1 span { display: block; }
+  .hero-foot {
+    margin-top: clamp(36px, 6vh, 64px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    padding: 0 var(--alley);
+  }
+  .lede { margin: 0; font-size: clamp(20px, 2vw, 25px); line-height: 1.42; max-width: 30ch; letter-spacing: -.005em; }
+  .facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 22px; font-size: 14.5px; align-self: end; justify-self: end; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+
+  /* The court */
+  .court { position: relative; }
+  .lines { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .lines i {
+    position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line);
+    transform-origin: top; transform: scaleY(var(--draw, 1));
+  }
+  .lines .dl { left: 0; }
+  .lines .dr { right: 0; }
+  .lines .sl { left: var(--alley); }
+  .lines .sr { right: var(--alley); }
+
+  .rule { position: relative; height: 0; z-index: 1; }
+  .rule::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line-strong);
+    transform: scaleX(var(--rx, 1)); transition: transform 1.4s var(--ease);
+  }
+  .rule.base::before { height: 2px; top: -.5px; background: rgba(232, 230, 221, .6); }
+  .rule.base::after {
+    /* center mark */
+    content: ""; position: absolute; left: 50%; width: 1px; height: 12px; background: rgba(232, 230, 221, .6);
+    transition: opacity .6s .9s;
+  }
+  .rule.base.far::after { top: -12px; }
+  .rule.base.near::after { top: 2px; }
+  .rule.service::before { left: var(--alley); right: var(--alley); }
+  .rule.net::before { left: -2.2%; right: -2.2%; height: 3px; top: -1px; background: none; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+  .ft {
+    position: absolute; right: 0; top: 10px; width: var(--alley); padding-right: 12px; text-align: right;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .02em; color: var(--faint);
+    transition: opacity .8s .6s;
+  }
+  .rule.base.far .ft { top: -24px; }
+
+  html.js .rule:not(.in) { --rx: 0; }
+  html.js .rule:not(.in) .ft,
+  html.js .rule.base:not(.in)::after { opacity: 0; }
+
+  section, figure { position: relative; z-index: 1; }
+
+  .singles { padding-left: calc(var(--alley) + var(--gutter)); padding-right: calc(var(--alley) + var(--gutter)); }
+
+  h2 {
+    margin: 0 0 18px;
+    font-weight: 500;
+    font-variation-settings: "wdth" 78;
+    font-size: clamp(30px, 3.1vw, 42px);
+    line-height: 1.02;
+    letter-spacing: -.015em;
+  }
+  p { margin: 0 0 1em; }
+  .muted { color: var(--muted); }
+
+  /* Backcourt intro */
+  .intro { padding-top: clamp(64px, 10vw, 128px); padding-bottom: clamp(64px, 10vw, 128px); display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+  .intro .text p { max-width: 58ch; }
+  .intro .text p:first-child { font-size: 19px; }
+  .portrait { margin: 0; }
+  .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; filter: saturate(.88) contrast(1.02); }
+  .portrait figcaption, .plate figcaption { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-top: 10px; letter-spacing: .01em; }
+
+  /* Service boxes */
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+  .boxes::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line);
+    transform-origin: top; transform: scaleY(var(--cy, 1)); transition: transform 1.6s var(--ease);
+  }
+  html.js .boxes:not(.in) { --cy: 0; }
+  .box { padding: clamp(56px, 7vw, 96px) var(--gutter); }
+  .box:first-child { padding-left: calc(var(--alley) + var(--gutter)); }
+  .box:last-child { padding-right: calc(var(--alley) + var(--gutter)); }
+  .box p { max-width: 44ch; }
+  .box .go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+  .stats { margin: 4px 0 28px; display: grid; grid-template-columns: max-content 1fr; gap: 0; border-top: 1px solid var(--line); }
+  .stats dt, .stats dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .stats dt { padding-right: 22px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  blockquote { margin: 0; font-size: 19px; line-height: 1.45; font-style: italic; font-variation-settings: "wdth" 90; max-width: 34ch; }
+  blockquote footer { margin-top: 10px; font-style: normal; font-size: 13.5px; color: var(--muted); }
+
+  .plain { list-style: none; padding: 0; margin: 4px 0 0; border-top: 1px solid var(--line); }
+  .plain li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 16px; }
+  .plain li b { font-weight: 500; }
+  .plain li span { color: var(--muted); }
+
+  /* The plate */
+  .plate { margin: 0; padding: clamp(40px, 5vw, 72px) 0 0; }
+  .plate .frame { overflow: hidden; }
+  .plate img {
+    display: block; width: 100%; height: auto; aspect-ratio: 2.1 / 1; object-fit: cover; object-position: 56% 36%;
+    filter: saturate(.82) contrast(1.03);
+    transform: scale(var(--zoom, 1)); transition: transform 2.4s var(--ease);
+  }
+  html.js .plate:not(.in) { --zoom: 1.04; }
+  .plate figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 0 var(--alley); }
+  .plate figcaption span:first-child { padding-left: var(--gutter); }
+  .plate figcaption span:last-child { padding-right: var(--gutter); }
+
+  /* Record */
+  .record { padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(64px, 9vw, 120px); }
+  .record-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  caption { text-align: left; }
+  th, td { text-align: left; vertical-align: top; padding: 15px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+  thead th { font-size: 12.5px; color: var(--faint); padding: 0 0 10px; border-bottom: 1px solid var(--line-strong); font-family: var(--mono); letter-spacing: .02em; }
+  td.yr { width: 132px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 20px; }
+  td.role b { font-weight: 500; display: block; }
+  td.role span { display: block; color: var(--muted); font-size: 15px; margin-top: 3px; max-width: 52ch; line-height: 1.5; }
+  td.where { width: 190px; text-align: right; padding-left: 20px; }
+  tr.now td.yr { color: var(--paper); }
+  tr.now td.yr::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--optic); margin-right: 9px; vertical-align: 2px; }
+  tbody.edu tr:first-child td { border-top: 1px solid var(--line-strong); }
+  .subhead { display: block; padding: 44px 0 6px; font-family: var(--mono); font-size: 12.5px; color: var(--faint); letter-spacing: .02em; }
+
+  .built { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .built div { border-top: 1px solid var(--line); padding-top: 14px; }
+  .built b { font-weight: 500; display: block; }
+  .built span { color: var(--muted); font-size: 15px; display: block; margin-top: 4px; line-height: 1.5; }
+
+  /* Contact, beyond the far baseline */
+  .contact { padding: clamp(72px, 10vw, 132px) 0 40px; }
+  .contact .inner { padding: 0 var(--alley); }
+  .contact p { color: var(--muted); max-width: 40ch; font-size: 18px; }
+  .email {
+    display: inline-block; margin: 8px 0 36px;
+    font-weight: 500; font-variation-settings: "wdth" 72;
+    font-size: clamp(30px, 7vw, 92px); line-height: 1; letter-spacing: -.02em;
+    text-decoration-thickness: 2px; text-underline-offset: .14em;
+    overflow-wrap: anywhere;
+  }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; border-top: 1px solid var(--line); }
+  .links a { display: inline-flex; align-items: center; min-height: 52px; text-decoration: none; color: var(--muted); transition: color .2s; }
+  .links a:hover { color: var(--paper); }
+
+  .foot { display: flex; justify-content: space-between; gap: 20px; padding: 32px 0 calc(40px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--faint); }
+  .foot .wrap-inner { padding: 0 var(--alley); display: flex; justify-content: space-between; gap: 20px; width: 100%; flex-wrap: wrap; }
+
+  /* Mid widths */
+  @media (max-width: 1000px) {
+    .hero-foot { padding: 0; }
+    .contact .inner, .foot .wrap-inner { padding: 0; }
+    td.where { width: 150px; }
+    .built { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Mobile: the court narrows to a vertical column. Alleys become slim gutters. */
+  @media (max-width: 720px) {
+    :root { --alley: 14px; --gutter: 18px; }
+    body { font-size: 16.5px; }
+    .wrap { width: calc(100% - 28px); }
+    .top { height: 60px; }
+    .top nav a { padding: 0 8px; }
+    .hero { padding-top: 40px; }
+    .hero h1 { font-size: clamp(58px, 19vw, 96px); }
+    .hero-foot { grid-template-columns: 1fr; gap: 28px; padding: 0; }
+    .facts { justify-self: start; }
+
+    .intro { grid-template-columns: 1fr; }
+    .portrait { order: -1; width: 64%; }
+
+    .boxes { grid-template-columns: 1fr; }
+    .boxes::before { display: none; }
+    .box, .box:first-child, .box:last-child { padding: 56px calc(var(--alley) + var(--gutter)); }
+    .box + .box { border-top: 1px solid var(--line); margin: 0 var(--alley); padding-left: var(--gutter); padding-right: var(--gutter); }
+
+    .ft { width: auto; top: 8px; padding-right: 22px; }
+    .rule.base.far .ft { top: -22px; }
+
+    .plate img { aspect-ratio: 4 / 5; object-position: 57% 50%; }
+    .plate figcaption { flex-direction: column; gap: 2px; }
+    .plate figcaption span:last-child { padding-left: var(--gutter); padding-right: 0; }
+
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; border-bottom: 1px solid var(--line); padding: 14px 0; }
+    td { border: 0 !important; padding: 0; }
+    td.yr { width: auto; grid-row: span 2; white-space: normal; font-size: 14.5px; padding-right: 0; }
+    td.where { width: auto; text-align: left; padding: 4px 0 0; grid-column: 2; color: var(--paper); font-size: 14.5px; }
+    td.role span { font-size: 14.5px; }
+    tr.now td.yr::before { margin-right: 6px; }
+    tbody.edu tr:first-child { border-top: 1px solid var(--line-strong); }
+    .subhead { padding-top: 36px; }
+    .built { grid-template-columns: 1fr; gap: 18px; }
+
+    .plain li { grid-template-columns: 1fr; gap: 2px; }
+    .email { font-size: clamp(26px, 8.4vw, 44px); }
+    .links { gap: 0 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="#top" id="top">Dean Stratakos</a>
+  <nav aria-label="Sections">
+    <a href="#now">Now</a>
+    <a href="#record">Record</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1><span>Dean</span><span>Stratakos</span></h1>
+    <div class="hero-foot">
+      <p class="lede">I build software for people who build software. Right now that's Vespin, which I started with my best friend in February.</p>
+      <dl class="facts">
+        <dt>Now</dt><dd>Co-founder &amp; CTO, <a href="https://vespin.dev">Vespin</a></dd>
+        <dt>Batch</dt><dd>Y Combinator, Spring 2026</dd>
+        <dt>Before</dt><dd>Five Rings, Stanford</dd>
+        <dt>Based</dt><dd>San Francisco &amp; New York</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap court" id="court">
+    <div class="lines" aria-hidden="true"><i class="dl"></i><i class="sl"></i><i class="sr"></i><i class="dr"></i></div>
+
+    <div class="rule base far" aria-hidden="true"><span class="ft">0 ft</span></div>
+
+    <section class="singles intro" aria-labelledby="about-h">
+      <div class="text">
+        <h2 id="about-h" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">About</h2>
+        <p>I grew up on the tennis courts of Saratoga, California, and spent four years on Stanford's varsity team while studying computer science. I stayed for a master's in AI, then moved to New York to join Five Rings, a quantitative trading firm.</p>
+        <p>There I wrote high-performance trading systems in C++ and Python: order-placing robots, pricing engines, market-data bridges. Toward the end I built the firm's in-house coding agent, and watched developers, traders, and quants start handing it real work.</p>
+        <p>In February 2026 Charles Pan and I left to start a company. We met in our very first class at Stanford, took nearly every class after that together, worked at the same firm, and shared an apartment in New York. Building together was the obvious next step.</p>
+      </div>
+      <figure class="portrait">
+        <img src="../headshot.jpg" alt="Dean smiling, a charcoal sweater over his shoulders, on the terrace of Kiyomizu-dera at sunset" width="900" height="1200" loading="eager">
+        <figcaption>Kiyomizu-dera, Kyoto</figcaption>
+      </figure>
+    </section>
+
+    <div class="rule service" aria-hidden="true"><span class="ft">18 ft</span></div>
+
+    <section class="boxes" id="now" aria-label="Now">
+      <article class="box">
+        <h2>Vespin</h2>
+        <p>A workspace where a team and its coding agents work side by side. The agents keep things moving through the day and night, and only come to you when they need a decision.</p>
+        <p class="muted">It began as Stage, a code review tool, and grew from there. We went through Y Combinator's Spring 2026 batch. I'm co-founder and CTO; Charles is CEO.</p>
+        <a class="go" href="https://vespin.dev">vespin.dev</a>
+      </article>
+      <article class="box">
+        <h2>Luke</h2>
+        <p>A side project: an engineering manager for your coding agents that lives in the notch of your Mac. It watches your sessions, speaks up when one needs you, and relays your answer back.</p>
+        <p class="muted">Open source, and it works with the setup you already have.</p>
+        <a class="go" href="https://x.com/DeanStratakos/status/2089743373355679822">Watch it work</a>
+      </article>
+    </section>
+
+    <div class="rule net" aria-hidden="true"><span class="ft">39 ft</span></div>
+
+    <figure class="plate">
+      <div class="frame"><img src="../backhand.jpg" alt="Dean hitting a two-handed backhand in Stanford red on an indoor court" width="1086" height="724" loading="lazy"></div>
+      <figcaption><span>Stanford Men's Tennis</span><span>Two-handed backhand</span></figcaption>
+    </figure>
+
+    <section class="boxes" aria-label="Tennis and life off the court">
+      <article class="box">
+        <h2>Tennis</h2>
+        <p>I've played since I was five. Most of how I work came from it.</p>
+        <dl class="stats">
+          <dt>2021</dt><dd>Pac-12 Champions, Stanford</dd>
+          <dt>2019–21</dt><dd>ITA Scholar-Athlete, three years</dd>
+          <dt>2017</dt><dd>Undefeated season, captain and MVP, Saratoga High</dd>
+        </dl>
+        <blockquote>
+          “The most important training you put in is the training you do when no one is watching you.”
+          <footer>A principle from the Stanford team I still work by</footer>
+        </blockquote>
+      </article>
+      <article class="box">
+        <h2>Off the court</h2>
+        <p>Things that keep me sharp when I'm not at a keyboard.</p>
+        <ul class="plain">
+          <li><b>Boxing</b><span>The conditioning tennis never quite gave me.</span></li>
+          <li><b>The abacus</b><span>Mental math, kept in practice.</span></li>
+          <li><b>Latte art</b><span>I kept a photo log of my progress, cup by cup.</span></li>
+          <li><b>Spanish</b><span>Professional working proficiency.</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="rule service" aria-hidden="true"><span class="ft">60 ft</span></div>
+
+    <section class="singles record" id="record" aria-labelledby="record-h">
+      <div class="record-head"><h2 id="record-h">Record</h2></div>
+      <table>
+        <thead><tr><th scope="col">Years</th><th scope="col">Role</th><th scope="col" style="text-align:right">Where</th></tr></thead>
+        <tbody>
+          <tr class="now"><td class="yr">2026–</td><td class="role"><b>Co-founder &amp; CTO</b><span>A workspace for teams and their coding agents. Y Combinator, Spring 2026.</span></td><td class="where">Vespin</td></tr>
+          <tr><td class="yr">2023–26</td><td class="role"><b>Software Developer</b><span>Trading systems in C++ and Python, and the firm's in-house coding agent. Ran the 2024 summer internship: 24 interns, 11 mentors.</span></td><td class="where">Five Rings</td></tr>
+          <tr><td class="yr">2023</td><td class="role"><b>Course Assistant, CS 142</b><span>Web Applications.</span></td><td class="where">Stanford</td></tr>
+          <tr><td class="yr">2022</td><td class="role"><b>Software Engineer, Siri</b><span>Three personalization features, shipped across five teams.</span></td><td class="where">Apple</td></tr>
+          <tr><td class="yr">2021</td><td class="role"><b>Software Engineer, Market Connectivity</b><span>Redesigned TCP recovery between market gateway and connector nodes.</span></td><td class="where">Citadel</td></tr>
+          <tr><td class="yr">2020</td><td class="role"><b>Algorithms R&amp;D</b><span>Per-pixel parallax for iPhone video from LiDAR depth.</span></td><td class="where">Apple</td></tr>
+          <tr><td class="yr">2020</td><td class="role"><b>Software Engineer, Core OS</b><span>ML clustering of duplicate kernel panic reports.</span></td><td class="where">Apple</td></tr>
+          <tr><td class="yr">2019</td><td class="role"><b>Software Engineer</b><span>Six CNN layers, written from scratch for custom edge-AI hardware.</span></td><td class="where">Quadric</td></tr>
+        </tbody>
+        <tbody class="edu">
+          <tr><td class="yr">2022–23</td><td class="role"><b>MS, Computer Science</b><span>Artificial intelligence.</span></td><td class="where">Stanford</td></tr>
+          <tr><td class="yr">2018–22</td><td class="role"><b>BS, Computer Science</b><span>Systems. Varsity men's tennis.</span></td><td class="where">Stanford</td></tr>
+        </tbody>
+      </table>
+
+      <div class="built">
+        <div><b>Classy</b><span>A social app for courses, shipped on the App Store and Google Play.</span></div>
+        <div><b><a href="https://github.com/dastratakos/Homography-Estimation">Homography estimation</a></b><span>RANSAC from my Apple work, open source.</span></div>
+        <div><b><a href="https://github.com/dastratakos/Optimized-Task-Scheduling">Racquet scheduling</a></b><span>Q-learning to plan the stringing queue at a local tennis shop.</span></div>
+      </div>
+    </section>
+
+    <div class="rule base near" aria-hidden="true"><span class="ft">78 ft</span></div>
+  </div>
+
+  <section class="wrap contact" id="contact" aria-labelledby="contact-h">
+    <div class="inner">
+      <h2 id="contact-h">Say hello</h2>
+      <p>If you're building with coding agents, or want to hit some balls, I'd like to hear from you.</p>
+      <a class="email" href="mailto:dastratakos@gmail.com">dastratakos@gmail.com</a>
+      <ul class="links">
+        <li><a href="https://x.com/DeanStratakos">X</a></li>
+        <li><a href="https://www.linkedin.com/in/dean-stratakos/">LinkedIn</a></li>
+        <li><a href="https://github.com/dastratakos">GitHub</a></li>
+        <li><a href="https://vespin.dev">Vespin</a></li>
+        <li><a href="https://www.ycombinator.com/companies/vespin">Y Combinator</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <div class="wrap-inner">
+    <span>Dean Stratakos, 2026</span>
+    <span>The lines on this page follow a tennis court, 78 by 36 feet.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.rule, .boxes, .plate').forEach((el) => io.observe(el));
+
+  // The sidelines chalk in ahead of the reader as the page scrolls.
+  const court = document.getElementById('court');
+  const lines = court.querySelector('.lines');
+  let raf = 0;
+  const draw = () => {
+    raf = 0;
+    const r = court.getBoundingClientRect();
+    const reach = innerHeight * 1.05 - r.top;
+    const t = Math.max(0, Math.min(1, reach / r.height));
+    lines.style.setProperty('--draw', t.toFixed(4));
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  draw();
+})();
+</script>
+</body>
+</html>

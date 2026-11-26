@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign lab, round 2: Dean Stratakos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0d0e; --fg:#f3f3f1; --muted:#8d8d89; --line:#232325; --card:#151517; --accent:#d9f24a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font-family:Geist, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:1240px; margin:0 auto; padding:64px 24px 120px; }
+  h1 { font-weight:500; font-size:clamp(32px,5vw,54px); letter-spacing:-0.035em; line-height:1.04; margin:0 0 16px; }
+  p.lede { color:var(--muted); font-size:17px; line-height:1.55; max-width:64ch; margin:0 0 48px; }
+  .list { display:grid; gap:28px; }
+  a.card { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:18px; align-items:start; color:inherit; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; transition:border-color .2s ease, transform .2s ease; }
+  a.card:hover { border-color:#3a3a3d; transform:translateY(-2px); }
+  a.card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .shot { width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top; border-radius:8px; display:block; }
+  .phone { width:100%; aspect-ratio:390/844; object-fit:cover; object-position:top; border-radius:16px; border:1px solid #2c2c2f; display:block; }
+  .meta { grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; padding:4px 2px 2px; }
+  .num { font-family:"Geist Mono", monospace; font-size:13px; color:var(--accent); padding-top:3px; }
+  .name { font-size:19px; font-weight:500; letter-spacing:-0.01em; }
+  .desc { grid-column:2; color:var(--muted); font-size:15px; line-height:1.5; max-width:72ch; }
+  footer { margin-top:56px; color:var(--muted); font-size:14px; }
+  footer a { color:inherit; }
+  @media (max-width:640px) { a.card { grid-template-columns:minmax(0,1fr) 92px; gap:12px; padding:12px; } .phone { border-radius:10px; } }
+  @media (prefers-reduced-motion: reduce) { a.card { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Round 2: quieter, and built for phones</h1>
+  <p class="lede">Nothing borrowed from Vespin's product. The abacus, the court and the desk stay, but toned down, and each one is designed for phones as well as desktop. Open them on your phone too.</p>
+  <div class="list">
+    <a class="card" href="desk.html"><img class="shot" src="shots/desk.jpg" alt="Desk, refined on desktop"><img class="phone" src="shots/desk-m.jpg" alt="Desk, refined on a phone"><div class="meta"><span class="num">01</span><span class="name">Desk, refined</span><span class="desc">A calmer wallpaper with two windows open. On a phone it's a home screen: tap an icon and its content slides up as a sheet.</span></div></a>
+    <a class="card" href="tabletop.html"><img class="shot" src="shots/tabletop.jpg" alt="Tabletop on desktop"><img class="phone" src="shots/tabletop-m.jpg" alt="Tabletop on a phone"><div class="meta"><span class="num">02</span><span class="name">Tabletop</span><span class="desc">Your desk seen from above: a letter, two prints, a working abacus for the years, a business card and one tennis ball. Pick things up and drag them.</span></div></a>
+    <a class="card" href="abacus.html"><img class="shot" src="shots/abacus.jpg" alt="Quiet abacus on desktop"><img class="phone" src="shots/abacus-m.jpg" alt="Quiet abacus on a phone"><div class="meta"><span class="num">03</span><span class="name">Quiet abacus</span><span class="desc">A calm page built around type. One thin rod of beads is the timeline: slide the yellow bead to move through the years.</span></div></a>
+    <a class="card" href="baseline.html"><img class="shot" src="shots/baseline.jpg" alt="Baseline on desktop"><img class="phone" src="shots/baseline-m.jpg" alt="Baseline on a phone"><div class="meta"><span class="num">04</span><span class="name">Baseline</span><span class="desc">Tennis only as structure: thin lines in a real court's proportions organize the page. Dark green, one small yellow dot.</span></div></a>
+    <a class="card" href="rally.html"><img class="shot" src="shots/rally.jpg" alt="Rally on desktop"><img class="phone" src="shots/rally-m.jpg" alt="Rally on a phone"><div class="meta"><span class="num">05</span><span class="name">Rally</span><span class="desc">The abacus meets the court. Beads sit on the net line, and a single yellow bead springs to the year you pick. Swipe along it on a phone.</span></div></a>
+  </div>
+  <footer>Round 1 is still at <a href="../">the first gallery</a>.</footer>
+</main>
+</body>
+</html>

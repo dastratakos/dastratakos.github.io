@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dean Stratakos</title>
+<meta name="description" content="Dean Stratakos: co-founder and CTO of Vespin (YC Spring 2026). Stanford CS, former Stanford varsity tennis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #d5d2cc;
+    --desk-deep: #c3bfb8;
+    --paper: #f8f7f3;
+    --ink: #1d1c1a;
+    --ink-2: #4c4943;
+    --ink-3: #7d7870;
+    --graphite: #55524c;
+    --walnut: #3d2f25;
+    --walnut-2: #5a4636;
+    --brass: #b49d6e;
+    --optic: #dbe84a;
+    --optic-edge: #a9b52a;
+    --focus: #1d4ed8;
+    --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --hand: "Caveat", "Segoe Print", cursive;
+    --shadow-rest: 0 1px 1px rgba(40,34,26,.10), 0 3px 6px -2px rgba(40,34,26,.14), 0 18px 36px -18px rgba(40,34,26,.38);
+    --shadow-drag: 0 2px 3px rgba(40,34,26,.10), 0 22px 40px -14px rgba(40,34,26,.40), 0 48px 80px -36px rgba(40,34,26,.45);
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--desk);
+    background-image:
+      radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%),
+      radial-gradient(140% 120% at 100% 100%, rgba(80,70,58,.22), rgba(80,70,58,0) 60%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  html { background: var(--desk); }
+  /* linen grain */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .27  0 0 0 0 .22  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.025) 0 1px, transparent 1px 4px);
+    opacity: .55; mix-blend-mode: multiply;
+  }
+
+  /* ---------- the desk (desktop) ---------- */
+  .stage {
+    position: absolute; left: 0; top: 0; width: 1440px; height: 900px;
+    transform-origin: 0 0; z-index: 1; pointer-events: none;
+  }
+  .obj {
+    position: absolute; width: var(--w); pointer-events: auto;
+    transform: rotate(var(--r, 0deg));
+    transition: transform .55s var(--ease), box-shadow .35s var(--ease);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    outline: none;
+  }
+  .obj.tidying { transition: left .7s var(--ease), top .7s var(--ease), transform .7s var(--ease); }
+  .obj.dragging { transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
+  .obj[data-lift] { cursor: grab; }
+  .obj.dragging, .obj.dragging * { cursor: grabbing !important; }
+  .obj:focus-visible .surface, .obj:focus-visible.ball { outline: 2px solid var(--focus); outline-offset: 6px; }
+
+  .surface { background: var(--paper); box-shadow: var(--shadow-rest); transition: box-shadow .35s var(--ease); position: relative; }
+  .obj.dragging .surface { box-shadow: var(--shadow-drag); }
+  .obj.lifted { transform: var(--lift); z-index: 500 !important; cursor: default; }
+  .obj.lifted .surface { box-shadow: 0 30px 80px -20px rgba(20,16,12,.55), 0 8px 20px -8px rgba(20,16,12,.3); }
+  .paper-fiber::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .42  0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  }
+
+  /* letter */
+  .letter .surface { padding: 36px 40px 28px; }
+  .letter h1 { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: -0.01em; margin: 0 0 22px; }
+  .letter h1 em { font-style: italic; }
+  .letter p { font-size: 15px; line-height: 1.62; color: var(--ink-2); margin: 0 0 13px; text-wrap: pretty; }
+  .letter p strong { color: var(--ink); font-weight: 500; }
+  .letter a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(29,28,26,.3); text-underline-offset: 3px; }
+  .letter a:hover { text-decoration-color: currentColor; }
+  .letter .ps { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(29,28,26,.1); font-size: 14px; }
+  .letter .sig { font-family: var(--hand); font-size: 30px; color: var(--graphite); margin: 6px 0 0; transform: rotate(-3deg); transform-origin: left; display: inline-block; }
+
+  /* prints */
+  .print .surface { padding: 12px 12px 0; }
+  .print img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+  .print .portrait { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 30%; }
+  .print .landscape { aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 40%; }
+  .print figcaption { font-family: var(--hand); font-size: 22px; color: var(--graphite); padding: 8px 4px 10px; line-height: 1.1; }
+  .print .tape { position: absolute; width: 74px; height: 22px; top: -9px; left: 50%; margin-left: -37px; background: rgba(246,244,236,.62); box-shadow: 0 1px 2px rgba(0,0,0,.06); transform: rotate(-4deg); backdrop-filter: blur(1px); }
+
+  /* business card */
+  .card .surface { padding: 24px 24px 18px; border-radius: 3px; background: #fbfaf7; }
+  .card .name { font-family: var(--serif); font-size: 30px; line-height: 1; margin: 0 0 6px; }
+  .card .role { font-size: 13px; color: var(--ink-3); margin: 0 0 18px; }
+  .card ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .card li.wide { grid-column: 1 / -1; }
+  .card li a {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px;
+    font-size: 13.5px; color: var(--ink); text-decoration: none; border-top: 1px solid rgba(29,28,26,.09);
+  }
+  .card li a span { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .card li a:hover span { color: var(--ink); }
+  .card li a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  /* abacus */
+  .abacus { cursor: grab; }
+  .abacus .frame {
+    position: relative; border-radius: 6px; padding: 12px;
+    background:
+      repeating-linear-gradient(92deg, rgba(255,255,255,.035) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, var(--walnut-2), var(--walnut));
+    box-shadow: var(--shadow-rest), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .obj.dragging .abacus-frame-shadow { box-shadow: var(--shadow-drag); }
+  .abacus .inner { background: #ebe8e1; border-radius: 2px; box-shadow: inset 0 1px 3px rgba(0,0,0,.25); padding: 6px 0; }
+  .rod {
+    display: grid; grid-template-columns: 52px 1fr; align-items: center; height: 34px; width: 100%;
+    background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; touch-action: pan-y;
+    position: relative;
+  }
+  .rod:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 2px; }
+  .rod .yr { font-size: 11.5px; font-variant-numeric: tabular-nums; color: #6b6258; text-align: center; letter-spacing: .02em; border-right: 2px solid #c9c2b5; height: 100%; display: grid; place-items: center; transition: color .3s; }
+  .rod[aria-pressed="true"] .yr { color: var(--ink); font-weight: 500; }
+  .rod.active .yr { color: var(--ink); }
+  .rod .track { position: relative; height: 100%; margin: 0 12px 0 8px; }
+  .rod .track::before { content: ""; position: absolute; left: -8px; right: -12px; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(180deg, #d4c193, var(--brass) 60%, #8e7a52); }
+  .bead {
+    position: absolute; top: 50%; width: 20px; height: 27px; margin-top: -13.5px; border-radius: 10px / 13.5px;
+    background:
+      radial-gradient(60% 40% at 38% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 70%),
+      linear-gradient(90deg, #121212, #3a3936 45%, #1a1a19);
+    box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.4);
+    transition: left .5s cubic-bezier(.3,1.25,.4,1), background .35s;
+  }
+  .rod.active .bead {
+    background:
+      radial-gradient(60% 40% at 38% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+      linear-gradient(90deg, var(--optic-edge), var(--optic) 45%, #c4d13a);
+  }
+  .slip {
+    margin: -6px 18px 0 30px; padding: 26px 26px 20px; transform: rotate(-1.2deg);
+    position: relative; z-index: -1;
+  }
+  .slip .when { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .slip .y { font-family: var(--serif); font-size: 40px; line-height: 1; }
+  .slip .count { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .slip h2 { font-size: 16px; font-weight: 600; margin: 6px 0 2px; }
+  .slip .sub { font-size: 13px; color: var(--ink-3); margin: 0 0 12px; }
+  .slip ul { list-style: none; padding: 0; margin: 0; }
+  .slip li { font-size: 14px; line-height: 1.5; color: var(--ink-2); padding: 5px 0 5px 22px; position: relative; text-wrap: pretty; }
+  .slip li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 9px; height: 12px; border-radius: 5px / 6px; background: #2a2927; }
+  .slip .empty { font-family: var(--hand); font-size: 24px; color: var(--graphite); margin: 8px 0 4px; }
+  .slip .hint { font-size: 12px; color: var(--ink-3); margin: 12px 0 0; }
+  .slip-body { transition: opacity .25s; }
+  .slip-body.swap { opacity: 0; }
+
+  /* tennis ball */
+  .ball { width: 58px; height: 58px; border-radius: 50%; cursor: grab;
+    background:
+      radial-gradient(45% 45% at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+      radial-gradient(circle at 50% 50%, #e2ee55, #c9d63a 70%, #a9b52a);
+    box-shadow: 0 2px 2px rgba(40,34,26,.18), 0 12px 18px -8px rgba(40,34,26,.45);
+    transition: left .9s cubic-bezier(.2,.7,.25,1), top .9s cubic-bezier(.2,.7,.25,1), transform .9s cubic-bezier(.2,.7,.25,1), box-shadow .3s;
+  }
+  .ball.dragging { transition: box-shadow .2s; }
+  .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='2.2'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"); }
+
+  /* chrome */
+  .veil { position: absolute; inset: -3000px; background: rgba(40,36,30,.28); opacity: 0; pointer-events: none; transition: opacity .45s var(--ease); z-index: 400; }
+  .veil.on { opacity: 1; pointer-events: auto; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .close {
+    position: fixed; top: 18px; right: 18px; z-index: 50; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: rgba(248,247,243,.92); color: var(--ink); box-shadow: 0 4px 14px -4px rgba(0,0,0,.3);
+    display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .close.on { opacity: 1; pointer-events: auto; }
+  .close:focus-visible, .tidy:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .footer { position: fixed; left: 24px; right: 24px; top: 16px; z-index: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: #6a655d; pointer-events: none; }
+  .footer > * { pointer-events: auto; }
+  .tidy { font: inherit; font-size: 13px; color: #4c4943; background: rgba(248,247,243,.55); border: 1px solid rgba(60,52,42,.15); border-radius: 999px; padding: 0 16px; min-height: 36px; cursor: pointer; }
+  .tidy:hover { background: rgba(248,247,243,.85); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- phones & small tablets: the desk becomes a column ---------- */
+  @media (max-width: 900px) {
+    body { overflow-x: hidden; overflow-y: auto; }
+    body.locked { overflow: hidden; }
+    .stage { position: relative; width: auto; height: auto; transform: none !important; display: flex; flex-direction: column; align-items: center; gap: 44px; padding: 40px 0 120px; pointer-events: auto; }
+    .obj { position: relative; left: auto !important; top: auto !important; width: min(var(--w), calc(100vw - 40px)); touch-action: manipulation; transform: rotate(calc(var(--r, 0deg) * .5)); }
+    .obj.lifted { transform: var(--lift); }
+    .letter { order: 1; } .headshot { order: 2; } .abacus { order: 3; } .backhand { order: 4; } .card { order: 5; } .ball { order: 6; }
+    .letter { width: min(440px, calc(100vw - 32px)); }
+    .letter .surface { padding: 32px 26px 28px; }
+    .letter h1 { font-size: 42px; }
+    .letter p { font-size: 15.5px; }
+    .abacus { width: min(420px, calc(100vw - 24px)); cursor: default; }
+    .rod { height: 46px; grid-template-columns: 50px 1fr; }
+    .slip { margin: -6px 10px 0 16px; padding: 22px 20px 18px; }
+    .card li a { min-height: 44px; }
+    .card ul { gap: 0 14px; }
+    .ball { width: 58px; flex: none; }
+    .veil { position: fixed; inset: 0; }
+    .footer { position: static; justify-content: center; padding: 0 20px 40px; margin-top: -80px; top: auto; }
+    .tidy { display: none; }
+  }
+  @media (max-width: 360px) {
+    .card ul { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .obj, .obj.tidying, .bead, .ball, .veil, .slip-body { transition: none !important; }
+    @keyframes hop { from, to { transform: none; } }
+  }
+  @keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-34px); } 60% { transform: translateY(0); } 78% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+  .ball.hop { animation: hop .9s cubic-bezier(.3,.6,.4,1); }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Dean's desk">
+
+  <article class="obj letter" data-id="letter" data-lift data-x="84" data-y="78" style="--w:430px; --r:-1.6deg" tabindex="0" aria-label="Letter from Dean. Press Enter to pick it up.">
+    <div class="surface paper-fiber">
+      <h1>Hi, I'm <em>Dean.</em></h1>
+      <p>I'm co-founder and CTO of <a href="https://vespin.dev">Vespin</a>, a workspace where teams and their coding agents work side by side. We started it in February 2026 and went through Y Combinator's Spring 2026 batch.</p>
+      <p>I build it with <strong>Charles Pan</strong>. We met in our very first class at Stanford and have been best friends since.</p>
+      <p>Before this I spent two and a half years at <strong>Five Rings</strong> in New York, building trading systems in C++ and Python, and the firm's in-house coding agent. Before that: two CS degrees at Stanford and a lot of hours on a tennis court.</p>
+      <p class="ps">P.S. I also made <a href="https://x.com/DeanStratakos/status/2089743373355679822">Luke</a>, an open-source manager for your coding agents that lives in your Mac's notch.</p>
+      <span class="sig" aria-hidden="true">Dean</span>
+    </div>
+  </article>
+
+  <figure class="obj print headshot" data-id="headshot" data-lift data-x="590" data-y="72" style="--w:262px; --r:3.4deg; margin:0" tabindex="0" aria-label="Photo of Dean in Kyoto. Press Enter to pick it up.">
+    <div class="surface">
+      <img class="portrait" src="../headshot.jpg" alt="Dean smiling, a sweater over his shoulders, on the terrace of Kiyomizu-dera at sunset" draggable="false">
+      <figcaption>Kiyomizu-dera, Kyoto</figcaption>
+    </div>
+  </figure>
+
+  <figure class="obj print backhand" data-id="backhand" data-lift data-x="572" data-y="512" style="--w:344px; --r:-2.6deg; margin:0" tabindex="0" aria-label="Photo of Dean hitting a backhand for Stanford. Press Enter to pick it up.">
+    <div class="surface">
+      <span class="tape" aria-hidden="true"></span>
+      <img class="landscape" src="../backhand.jpg" alt="Dean hitting a two-handed backhand in Stanford red on an indoor court" draggable="false">
+      <figcaption>Stanford, 2021 Pac-12 champions</figcaption>
+    </div>
+  </figure>
+
+  <section class="obj abacus" data-id="abacus" data-x="966" data-y="80" style="--w:404px; --r:.8deg" aria-label="Abacus. Each row is a year of Dean's life.">
+    <div class="frame abacus-frame-shadow">
+      <div class="inner" id="rods" role="group" aria-label="Years. Slide a row's beads to read that year."></div>
+    </div>
+    <div class="slip surface paper-fiber" aria-live="polite">
+      <div class="slip-body" id="slip"></div>
+    </div>
+  </section>
+
+  <aside class="obj card" data-id="card" data-lift data-x="156" data-y="650" style="--w:350px; --r:1.8deg" tabindex="0" aria-label="Dean's card with links">
+    <div class="surface paper-fiber">
+      <p class="name">Dean Stratakos</p>
+      <p class="role">Co-founder &amp; CTO, Vespin</p>
+      <ul>
+        <li class="wide"><a href="mailto:dastratakos@gmail.com">Email <span>dastratakos@gmail.com</span></a></li>
+        <li><a href="https://x.com/DeanStratakos">X <span>@DeanStratakos</span></a></li>
+        <li><a href="https://www.linkedin.com/in/dean-stratakos/">LinkedIn</a></li>
+        <li><a href="https://github.com/dastratakos">GitHub</a></li>
+        <li><a href="https://vespin.dev">Vespin <span>vespin.dev</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="obj ball" data-id="ball" data-x="1296" data-y="790" style="--w:58px" tabindex="0" role="button" aria-label="A tennis ball. Press Enter to roll it.">
+    <svg viewBox="0 0 58 58" aria-hidden="true"><path d="M8 13c9 6 12 17 9 28-1.5 5-4.5 9-8 11.5M50 45c-9-6-12-17-9-28 1.5-5 4.5-9 8-11.5" fill="none" stroke="rgba(255,255,252,.92)" stroke-width="2.6" stroke-linecap="round"/></svg>
+  </div>
+
+  <div class="veil" id="veil" aria-hidden="true"></div>
+</main>
+
+<button class="close" id="close" aria-label="Put it back down">
+  <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 2l10 10M12 2L2 12"/></svg>
+</button>
+
+<div class="footer">
+  <span id="hint">Drag things around. Click one to pick it up.</span>
+  <button class="tidy" id="tidy">Tidy the desk</button>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const veil = document.getElementById('veil');
+  const closeBtn = document.getElementById('close');
+  const hint = document.getElementById('hint');
+  const mq = matchMedia('(max-width: 900px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const objs = [...stage.querySelectorAll('.obj')];
+  let scale = 1, zTop = 10, lifted = null;
+
+  const isMobile = () => mq.matches;
+
+  /* ---------- fit the desk to the window ---------- */
+  function fit() {
+    if (isMobile()) {
+      scale = 1;
+      stage.style.transform = '';
+      objs.forEach(o => { o.style.left = ''; o.style.top = ''; });
+      hint.textContent = 'Tap a photo or note to pick it up.';
+      return;
+    }
+    scale = Math.min(innerWidth / 1440, innerHeight / 900, 1.2);
+    const ox = (innerWidth - 1440 * scale) / 2, oy = (innerHeight - 900 * scale) / 2;
+    stage.style.transform = `translate(${ox}px, ${oy}px) scale(${scale})`;
+    objs.forEach(o => {
+      if (o.dataset.px == null) { o.dataset.px = o.dataset.x; o.dataset.py = o.dataset.y; }
+      o.style.left = o.dataset.px + 'px'; o.style.top = o.dataset.py + 'px';
+    });
+    hint.textContent = 'Drag things around. Click one to pick it up.';
+  }
+  addEventListener('resize', () => { if (lifted) putDown(true); fit(); });
+  mq.addEventListener('change', fit);
+
+  /* ---------- drag ---------- */
+  objs.forEach(o => {
+    let start = null;
+    o.addEventListener('pointerdown', e => {
+      if (isMobile() || lifted || e.button !== 0) return;
+      if (e.target.closest('a, button, .rod')) return;
+      start = { x: e.clientX, y: e.clientY, ox: parseFloat(o.dataset.px), oy: parseFloat(o.dataset.py), moved: false };
+      o.style.zIndex = ++zTop;
+      o.setPointerCapture(e.pointerId);
+    });
+    o.addEventListener('pointermove', e => {
+      if (!start) return;
+      const dx = (e.clientX - start.x) / scale, dy = (e.clientY - start.y) / scale;
+      if (!start.moved && Math.hypot(dx, dy) < 4) return;
+      if (!start.moved) { start.moved = true; o.classList.add('dragging'); }
+      const w = o.offsetWidth, h = o.offsetHeight;
+      const nx = Math.max(-w * .6, Math.min(1440 - w * .4, start.ox + dx));
+      const ny = Math.max(-h * .5, Math.min(900 - h * .3, start.oy + dy));
+      o.dataset.px = nx; o.dataset.py = ny;
+      o.style.left = nx + 'px'; o.style.top = ny + 'px';
+    });
+    const end = () => {
+      if (!start) return;
+      const wasClick = !start.moved;
+      start = null;
+      o.classList.remove('dragging');
+      if (wasClick) {
+        if (o.hasAttribute('data-lift')) pickUp(o);
+        else if (o.classList.contains('ball')) roll(o);
+      }
+    };
+    o.addEventListener('pointerup', end);
+    o.addEventListener('pointercancel', () => { start = null; o.classList.remove('dragging'); });
+
+    // phones: taps instead of drags
+    o.addEventListener('click', e => {
+      if (!isMobile() || e.target.closest('a, button, .rod')) return;
+      if (o.hasAttribute('data-lift')) { lifted === o ? putDown() : pickUp(o); }
+      else if (o.classList.contains('ball')) roll(o);
+    });
+
+    // keyboard
+    o.addEventListener('keydown', e => {
+      if (e.target !== o) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (o.hasAttribute('data-lift')) { lifted === o ? putDown() : pickUp(o); }
+        else if (o.classList.contains('ball')) roll(o);
+        return;
+      }
+      const step = e.shiftKey ? 40 : 12;
+      const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (mv && !isMobile() && !lifted) {
+        e.preventDefault();
+        o.dataset.px = parseFloat(o.dataset.px) + mv[0]; o.dataset.py = parseFloat(o.dataset.py) + mv[1];
+        o.style.left = o.dataset.px + 'px'; o.style.top = o.dataset.py + 'px';
+        o.style.zIndex = ++zTop;
+      }
+    });
+  });
+
+  /* ---------- pick up / put down ---------- */
+  function pickUp(o) {
+    if (lifted) putDown(true);
+    const r = o.getBoundingClientRect();
+    const w = o.offsetWidth * scale, h = o.offsetHeight * scale;
+    const maxScreen = isMobile() ? 1.15 : 1.55;
+    const k = Math.min((innerWidth * (isMobile() ? .94 : .86)) / w, (innerHeight * .84) / h, maxScreen / scale * (isMobile() ? 1 : 1));
+    const dx = (innerWidth / 2 - (r.left + r.width / 2)) / scale;
+    const dy = (innerHeight / 2 - (r.top + r.height / 2)) / scale;
+    o.style.setProperty('--lift', `translate(${dx}px, ${dy}px) rotate(0deg) scale(${Math.max(k, 1)})`);
+    o.classList.add('lifted');
+    veil.classList.add('on');
+    closeBtn.classList.add('on');
+    document.body.classList.add('locked');
+    lifted = o;
+    o.focus({ preventScroll: true });
+  }
+  function putDown(instant) {
+    if (!lifted) return;
+    const o = lifted;
+    lifted = null;
+    if (instant) o.style.transition = 'none';
+    o.classList.remove('lifted');
+    veil.classList.remove('on');
+    closeBtn.classList.remove('on');
+    document.body.classList.remove('locked');
+    if (instant) { o.offsetHeight; o.style.transition = ''; }
+    o.style.zIndex = ++zTop;
+    o.focus({ preventScroll: true });
+  }
+  veil.addEventListener('click', () => putDown());
+  closeBtn.addEventListener('click', () => putDown());
+  addEventListener('keydown', e => { if (e.key === 'Escape') putDown(); });
+
+  /* ---------- tidy ---------- */
+  document.getElementById('tidy').addEventListener('click', () => {
+    putDown(true);
+    objs.forEach(o => {
+      o.classList.add('tidying');
+      o.dataset.px = o.dataset.x; o.dataset.py = o.dataset.y;
+      o.style.left = o.dataset.x + 'px'; o.style.top = o.dataset.y + 'px';
+      setTimeout(() => o.classList.remove('tidying'), 750);
+    });
+  });
+
+  /* ---------- the ball ---------- */
+  let spin = 0;
+  function roll(b) {
+    if (isMobile() || reduce.matches) {
+      b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+      return;
+    }
+    const ox = parseFloat(b.dataset.px), oy = parseFloat(b.dataset.py);
+    let dx = (Math.random() * 2 - 1) * 220, dy = (Math.random() * 2 - 1) * 90;
+    const nx = Math.max(40, Math.min(1440 - 100, ox + dx)), ny = Math.max(60, Math.min(900 - 100, oy + dy));
+    const dist = Math.hypot(nx - ox, ny - oy);
+    spin += (nx >= ox ? 1 : -1) * dist / (Math.PI * 58) * 360;
+    b.dataset.px = nx; b.dataset.py = ny;
+    b.style.left = nx + 'px'; b.style.top = ny + 'px';
+    b.style.transform = `rotate(${spin}deg)`;
+  }
+
+  /* ---------- abacus ---------- */
+  const YEARS = [
+    { y: '2018', t: 'Stanford', s: 'Freshman year, CS and varsity tennis', f: [
+      'Started a computer science degree, focused on systems.',
+      'Joined the Stanford men’s tennis team.',
+      'Met Charles in my very first class.' ] },
+    { y: '2019', t: 'Quadric', s: 'Summer intern at an edge-AI chip startup', f: [
+      'Wrote six CNN layers from scratch for custom hardware.',
+      'Kept a photo log of my latte art on the office espresso machine.',
+      'ITA Scholar-Athlete.' ] },
+    { y: '2020', t: 'Apple', s: 'Core OS, then Algorithms R&D', f: [
+      'Clustered duplicate kernel panic reports with machine learning.',
+      'Computed per-pixel parallax for iPhone video from LiDAR depth.',
+      'ITA Scholar-Athlete, again.' ] },
+    { y: '2021', t: 'Citadel and the Pac-12', s: 'Market Connectivity intern; conference champions', f: [
+      'Redesigned TCP recovery between market gateways and connectors.',
+      'Won the Pac-12 title with Stanford.',
+      'ITA Scholar-Athlete, third year running.' ] },
+    { y: '2022', t: 'Apple, Siri', s: 'Siri Information Intelligence, Seattle', f: [
+      'Shipped three Siri personalization features across five teams.',
+      'Finished my BS in computer science.' ] },
+    { y: '2023', t: 'Five Rings', s: 'Software developer, quant trading, New York', f: [
+      'Finished my MS in computer science, focused on AI.',
+      'Built trading systems in C++ and Python.',
+      'Built the firm’s in-house coding agent, used by devs, traders, and quants.' ] },
+    { y: '2024', t: 'Five Rings, year two', s: 'Running the summer internship', f: [
+      'Ran the program: 24 dev interns and 11 mentors.',
+      'Taught system architecture and C++.' ] },
+    { y: '2026', t: 'Vespin', s: 'Co-founder & CTO, YC Spring 2026', f: [
+      'Left Five Rings in February to start a company with Charles.',
+      'Went through Y Combinator’s Spring 2026 batch.',
+      'Building Vespin, a workspace for teams and their coding agents.',
+      'Open-sourced Luke, a manager for your agents that lives in the Mac notch.' ] },
+  ];
+  const TOTAL = YEARS.reduce((n, y) => n + y.f.length, 0);
+  const BW = 20;
+  const rodsEl = document.getElementById('rods');
+  const slip = document.getElementById('slip');
+  const counted = YEARS.map(() => false);
+  let active = -1;
+
+  YEARS.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'rod';
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `${d.y}, ${d.t}. ${d.f.length} beads.`);
+    b.innerHTML = `<span class="yr">${d.y}</span><span class="track">${d.f.map(() => '<span class="bead"></span>').join('')}</span>`;
+    rodsEl.appendChild(b);
+
+    let sx = null, handled = false;
+    b.addEventListener('pointerdown', e => { sx = e.clientX; handled = false; b.setPointerCapture(e.pointerId); });
+    b.addEventListener('pointermove', e => {
+      if (sx == null || handled) return;
+      const dx = (e.clientX - sx) / scale;
+      if (dx > 16) { setCounted(i, true); handled = true; }
+      else if (dx < -16) { setCounted(i, false); handled = true; }
+    });
+    b.addEventListener('pointerup', () => { sx = null; });
+    b.addEventListener('pointercancel', () => { sx = null; });
+    b.addEventListener('click', () => {
+      if (handled) { handled = false; return; }
+      if (!counted[i]) setCounted(i, true);
+      else if (active === i) setCounted(i, false);
+      else setActive(i);
+    });
+    b.addEventListener('keydown', e => {
+      const rods = [...rodsEl.children];
+      if (e.key === 'ArrowRight') { e.preventDefault(); setCounted(i, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setCounted(i, false); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); rods[Math.min(rods.length - 1, i + 1)].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); rods[Math.max(0, i - 1)].focus(); }
+    });
+  });
+
+  function place(i) {
+    const rod = rodsEl.children[i];
+    const beads = rod.querySelectorAll('.bead');
+    const n = beads.length;
+    beads.forEach((bd, j) => {
+      bd.style.transitionDelay = (counted[i] ? (n - 1 - j) : j) * 45 + 'ms';
+      bd.style.left = counted[i] ? `calc(100% - ${(n - j) * BW}px)` : `${j * BW}px`;
+    });
+    rod.setAttribute('aria-pressed', String(counted[i]));
+  }
+  function setCounted(i, v) {
+    if (counted[i] === v) { if (v) setActive(i); return; }
+    counted[i] = v;
+    place(i);
+    if (v) setActive(i);
+    else if (active === i) {
+      let next = -1;
+      for (let k = YEARS.length - 1; k >= 0; k--) if (counted[k]) { next = k; break; }
+      setActive(next);
+    } else renderSlip();
+  }
+  function setActive(i) {
+    active = i;
+    [...rodsEl.children].forEach((r, k) => r.classList.toggle('active', k === i));
+    renderSlip(true);
+  }
+  function renderSlip(animate) {
+    const n = YEARS.reduce((s, d, k) => s + (counted[k] ? d.f.length : 0), 0);
+    const html = active < 0
+      ? `<div class="when"><span class="y">&nbsp;</span><span class="count">${n} of ${TOTAL} beads counted</span></div>
+         <p class="empty">Slide a row of beads to read that year.</p>
+         <p class="hint">Every bead is something I built, shipped, or won.</p>`
+      : (() => { const d = YEARS[active]; return `
+         <div class="when"><span class="y">${d.y}</span><span class="count">${n} of ${TOTAL} beads counted</span></div>
+         <h2>${d.t}</h2><p class="sub">${d.s}</p>
+         <ul>${d.f.map(x => `<li>${x}</li>`).join('')}</ul>`; })();
+    if (animate && !reduce.matches) {
+      slip.classList.add('swap');
+      setTimeout(() => { slip.innerHTML = html; slip.classList.remove('swap'); }, 160);
+    } else slip.innerHTML = html;
+  }
+
+  YEARS.forEach((_, i) => place(i));
+  renderSlip();
+  fit();
+  setTimeout(() => setCounted(YEARS.length - 1, true), reduce.matches ? 0 : 700);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dean Stratakos: Become a founder (#2026)</title>
+<meta name="description" content="Dean Stratakos, co-founder and CTO of Vespin (YC P26). A life, reviewed in six chapters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d0c;
+    --bg-2: #101312;
+    --surface: #141817;
+    --line: #222826;
+    --line-2: #2d3431;
+    --text: #e9ece9;
+    --text-2: #b4bbb7;
+    --muted: #7c8580;
+    --add: #5fd08f;
+    --add-bg: rgba(95, 208, 143, 0.08);
+    --add-bg-2: rgba(95, 208, 143, 0.16);
+    --del: #ef6f63;
+    --del-bg: rgba(239, 111, 99, 0.08);
+    --del-bg-2: rgba(239, 111, 99, 0.16);
+    --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --index-w: 248px;
+    --col: 700px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--add-bg-2); color: var(--text); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--add); outline-offset: 3px; border-radius: 4px; }
+  .mono { font-family: var(--mono); }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 16px;
+    height: 56px; padding: 0 28px;
+    background: rgba(11, 13, 12, 0.82);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 13px;
+  }
+  .repo { display: flex; align-items: center; gap: 8px; color: var(--text-2); text-decoration: none; white-space: nowrap; }
+  .repo b { color: var(--text); font-weight: 500; }
+  .repo svg { flex: none; }
+  .topbar .spacer { flex: 1; }
+  .topbar nav { display: flex; gap: 20px; }
+  .topbar nav a { color: var(--muted); text-decoration: none; transition: color .15s; }
+  .topbar nav a:hover { color: var(--text); }
+  .mobile-progress { display: none; }
+
+  /* ---------- PR header ---------- */
+  header.pr {
+    max-width: calc(var(--index-w) + var(--col) + 176px);
+    margin: 0 auto; padding: 72px 28px 56px;
+  }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 64px; align-items: start; }
+  .pr-title {
+    font-size: clamp(44px, 6.6vw, 92px);
+    line-height: 0.95; letter-spacing: -0.045em; font-weight: 600;
+    margin: 0 0 28px;
+  }
+  .pr-title .num { color: var(--muted); font-weight: 400; letter-spacing: -0.03em; white-space: nowrap; }
+  .pr-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px;
+    font-size: 15px; color: var(--text-2);
+  }
+  .state {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px 6px 11px; border-radius: 999px;
+    background: var(--add-bg-2); color: var(--add);
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+  }
+  .state i { width: 7px; height: 7px; border-radius: 50%; background: var(--add); box-shadow: 0 0 0 4px rgba(95,208,143,.18); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(95,208,143,0); } }
+  .author { display: inline-flex; align-items: center; gap: 10px; }
+  .author img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 1px solid var(--line-2); }
+  .branch {
+    font-family: var(--mono); font-size: 13px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); padding: 3px 8px; border-radius: 6px;
+  }
+  .lede { font-size: clamp(21px, 2vw, 26px); line-height: 1.42; letter-spacing: -0.015em; margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--line); max-width: 34ch; color: var(--text); }
+  .lede span { color: var(--muted); }
+  .portrait { position: relative; margin: 10px 0 0; }
+  .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 14px; filter: saturate(0.92) contrast(1.02); }
+  .portrait figcaption { margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    margin-top: 56px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: var(--bg-2);
+  }
+  .stat { padding: 20px 22px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+  .stat b.add { color: var(--add); }
+  .stat b.del { color: var(--del); }
+  .stat span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .diffbar { display: flex; gap: 3px; margin-top: 12px; }
+  .diffbar i { width: 11px; height: 11px; border-radius: 2px; background: var(--add); }
+  .diffbar i.d { background: var(--del); }
+  .diffbar i.n { background: var(--line-2); }
+
+  /* ---------- layout ---------- */
+  .review {
+    display: grid; grid-template-columns: var(--index-w) minmax(0, var(--col));
+    gap: 120px; justify-content: center;
+    max-width: calc(var(--index-w) + var(--col) + 176px);
+    margin: 0 auto; padding: 24px 28px 0;
+  }
+
+  /* ---------- chapter index ---------- */
+  .index { position: sticky; top: 96px; align-self: start; }
+  .index-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 12.5px; color: var(--muted); padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .index-head b { color: var(--text); font-weight: 500; }
+  .meter { height: 2px; background: var(--line); margin: -1px 0 10px; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--add); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .index ol { list-style: none; margin: 0; padding: 0; }
+  .index a {
+    display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px;
+    padding: 10px 10px 10px 8px; margin: 0 -10px 0 -8px; border-radius: 8px;
+    text-decoration: none; color: var(--muted); font-size: 15px;
+    transition: color .2s, background .2s;
+  }
+  .index a:hover { color: var(--text); background: var(--surface); }
+  .index a.current { color: var(--text); background: var(--surface); }
+  .index .n { font-family: var(--mono); font-size: 12px; }
+  .index .yrs { font-family: var(--mono); font-size: 11.5px; color: var(--muted); opacity: .8; }
+  .check {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-2);
+    display: grid; place-items: center; transition: background .25s, border-color .25s;
+  }
+  .check svg { opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .reviewed .check { background: var(--add); border-color: var(--add); }
+  .reviewed .check svg { opacity: 1; transform: none; }
+  .index .reviewed { color: var(--text-2); }
+  .index-foot { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- chapter ---------- */
+  .chapter { padding: 40px 0 112px; border-top: 1px solid var(--line); }
+  .chapter:first-child { border-top: 0; padding-top: 8px; }
+  .ch-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .ch-top .file { color: var(--text-2); }
+  .chapter h2 {
+    font-size: clamp(38px, 5vw, 60px); line-height: 1; letter-spacing: -0.04em; font-weight: 600;
+    margin: 0 0 28px;
+  }
+  .chapter h2 .idx { font-family: var(--mono); font-weight: 400; font-size: .42em; letter-spacing: 0; color: var(--muted); vertical-align: top; margin-right: 14px; position: relative; top: .3em; }
+  .chapter h3 { font-size: 15px; font-weight: 500; color: var(--muted); margin: 44px 0 14px; letter-spacing: 0; }
+  .story p { margin: 0 0 1em; color: var(--text-2); max-width: 62ch; }
+  .story p:first-child { font-size: 21px; line-height: 1.5; color: var(--text); letter-spacing: -0.01em; }
+
+  .diff {
+    margin: 36px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--bg-2); font-family: var(--mono); font-size: 13.5px; line-height: 1.75;
+  }
+  .diff-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+    color: var(--text-2); font-size: 12.5px;
+  }
+  .diff-head .counts { display: flex; gap: 10px; }
+  .diff-head .a { color: var(--add); }
+  .diff-head .r { color: var(--del); }
+  .diff table { width: 100%; border-collapse: collapse; }
+  .diff td { padding: 1px 0; vertical-align: top; }
+  .diff td.ln { width: 44px; padding-right: 10px; text-align: right; color: #4a524e; user-select: none; font-size: 12px; }
+  .diff td.sg { width: 22px; text-align: center; user-select: none; }
+  .diff td.code { padding-right: 18px; white-space: pre-wrap; word-break: break-word; }
+  .diff tr.add { background: var(--add-bg); }
+  .diff tr.add td.sg { color: var(--add); }
+  .diff tr.add td.ln { color: rgba(95,208,143,.5); }
+  .diff tr.del { background: var(--del-bg); }
+  .diff tr.del td.sg { color: var(--del); }
+  .diff tr.del td.ln { color: rgba(239,111,99,.5); }
+  .diff tr.del td.code { color: #c9a29d; }
+  .diff tr.ctx td.code { color: var(--muted); }
+  .diff tr.hunk td { background: rgba(255,255,255,.025); color: #6a7a90; padding: 4px 0; font-size: 12px; }
+  .diff mark { background: var(--add-bg-2); color: var(--text); border-radius: 3px; padding: 0 2px; }
+  .diff tr.del mark { background: var(--del-bg-2); color: #f1c3bd; }
+
+  .photo { margin: 36px 0 0; }
+  .photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .photo figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .checks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 16px; line-height: 1.5; }
+  .checks li::before { content: ""; width: 14px; height: 14px; margin-top: 5px; border: 1.5px solid var(--line-2); border-radius: 4px; }
+  .checks em { color: var(--text); font-style: normal; }
+
+  .mark {
+    margin-top: 32px; display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 13px; color: var(--text-2);
+    background: transparent; border: 1px solid var(--line-2); border-radius: 8px;
+    padding: 9px 14px 9px 11px; cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+  }
+  .mark:hover { border-color: var(--muted); color: var(--text); }
+  .mark .check { width: 16px; height: 16px; }
+  .chapter.reviewed .mark { color: var(--add); border-color: rgba(95,208,143,.35); background: var(--add-bg); }
+  .chapter.reviewed .mark .check { background: var(--add); border-color: var(--add); }
+  .chapter.reviewed .mark .check svg { opacity: 1; transform: none; }
+
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 36px; }
+  .kv div { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--bg-2); }
+  .kv b { display: block; font-family: var(--mono); font-size: 26px; font-weight: 500; letter-spacing: -0.03em; color: var(--text); }
+  .kv span { font-size: 14px; color: var(--muted); }
+
+  /* ---------- submit review ---------- */
+  .submit { padding: 48px 0 120px; border-top: 1px solid var(--line); }
+  .submit h2 { font-size: clamp(38px, 5vw, 60px); line-height: 1; letter-spacing: -0.04em; font-weight: 600; margin: 0 0 18px; }
+  .submit > p { color: var(--text-2); margin: 0 0 36px; max-width: 52ch; }
+  .box { border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); overflow: hidden; }
+  .box textarea {
+    display: block; width: 100%; min-height: 150px; resize: vertical;
+    background: transparent; color: var(--text); border: 0; border-bottom: 1px solid var(--line);
+    padding: 20px; font-family: var(--sans); font-size: 17px; line-height: 1.55;
+  }
+  .box textarea::placeholder { color: #5f6863; }
+  .box textarea:focus-visible { outline: none; background: rgba(255,255,255,.015); }
+  .box fieldset { border: 0; margin: 0; padding: 8px; display: grid; gap: 2px; }
+  .box legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .opt { display: grid; grid-template-columns: 20px 1fr; gap: 14px; padding: 12px; border-radius: 10px; cursor: pointer; transition: background .15s; }
+  .opt:hover { background: var(--surface); }
+  .opt input { appearance: none; width: 18px; height: 18px; margin: 3px 0 0; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; cursor: pointer; }
+  .opt input:checked { border-color: var(--add); }
+  .opt input:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--add); }
+  .opt input:focus-visible { outline: 2px solid var(--add); outline-offset: 2px; }
+  .opt b { display: block; font-weight: 500; font-size: 16px; }
+  .opt span { display: block; color: var(--muted); font-size: 14.5px; }
+  .box-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px 16px 20px; border-top: 1px solid var(--line); }
+  .box-foot small { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .btn {
+    font-family: var(--sans); font-size: 15px; font-weight: 600; color: #06130b;
+    background: var(--add); border: 0; border-radius: 9px; padding: 11px 18px; cursor: pointer;
+    transition: transform .15s, filter .15s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: translateY(1px); }
+
+  .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 40px; border-top: 1px solid var(--line); }
+  .links a {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 18px 2px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text);
+    font-size: 18px; letter-spacing: -0.01em; transition: color .2s;
+  }
+  .links a:nth-child(odd) { margin-right: 24px; }
+  .links a span { font-family: var(--mono); font-size: 13px; color: var(--muted); transition: color .2s; }
+  .links a:hover span { color: var(--add); }
+
+  footer { max-width: calc(var(--index-w) + var(--col) + 176px); margin: 0 auto; padding: 28px 28px 48px; display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- entrance (one orchestrated moment) ---------- */
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  .rise.d1 { animation-delay: .08s; } .rise.d2 { animation-delay: .18s; } .rise.d3 { animation-delay: .3s; } .rise.d4 { animation-delay: .42s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .diffbar i { transform-origin: bottom; animation: grow .5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) {
+    .hero { grid-template-columns: minmax(0, 1fr) 210px; gap: 40px; }
+    .review { grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
+    :root { --index-w: 200px; }
+    .index .yrs { display: none; }
+  }
+  @media (max-width: 820px) {
+    body { font-size: 16px; }
+    .topbar { padding: 0 18px; gap: 12px; }
+    .topbar nav { display: none; }
+    .mobile-progress {
+      display: block; position: sticky; top: 56px; z-index: 19;
+      background: rgba(11,13,12,.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-progress .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .mobile-progress .row b { color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mobile-progress .segs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 0 18px 10px; }
+    .mobile-progress .segs i { height: 3px; border-radius: 2px; background: var(--line-2); transition: background .3s; }
+    .mobile-progress .segs i.on { background: var(--add); }
+    .mobile-progress .segs i.cur { background: var(--text-2); }
+    html { scroll-padding-top: 120px; }
+    header.pr { padding: 48px 18px 32px; }
+    .hero { grid-template-columns: 1fr; gap: 32px; }
+    .pr-meta { font-size: 14px; }
+    .lede { margin-top: 32px; padding-top: 24px; }
+    .portrait { max-width: 220px; margin: 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 36px; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .review { display: block; padding: 8px 18px 0; }
+    .index { display: none; }
+    .chapter { padding: 36px 0 80px; }
+    .story p:first-child { font-size: 19px; }
+    .diff { font-size: 12.5px; margin-left: -6px; margin-right: -6px; }
+    .diff td.ln { width: 30px; padding-right: 6px; }
+    .kv { grid-template-columns: 1fr; }
+    .links { grid-template-columns: 1fr; }
+    .links a:nth-child(odd) { margin-right: 0; }
+    footer { flex-direction: column; padding: 24px 18px 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rise { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="repo" href="#top" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm0 3v5m0 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm8-8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm0 3V8a2 2 0 0 1-2 2H4" stroke="currentColor" stroke-width="1.2"/></svg>
+    <span>dastratakos / <b>life</b></span>
+  </a>
+  <span class="spacer"></span>
+  <nav aria-label="Elsewhere">
+    <a href="https://vespin.dev">vespin.dev</a>
+    <a href="https://x.com/DeanStratakos">X</a>
+    <a href="https://github.com/dastratakos">GitHub</a>
+    <a href="#review">Contact</a>
+  </nav>
+</div>
+
+<div class="mobile-progress" aria-hidden="true">
+  <div class="row"><b id="mp-name">Saratoga</b><span id="mp-count">0 of 6 reviewed</span></div>
+  <div class="segs" id="mp-segs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<header class="pr" id="top">
+  <div class="hero">
+    <div>
+      <h1 class="pr-title rise">Become a founder <span class="num">#2026</span></h1>
+      <div class="pr-meta rise d1">
+        <span class="state"><i></i>Open</span>
+        <span class="author"><img src="headshot.jpg" alt="">Dean Stratakos wants to merge 6 chapters into</span>
+        <span class="branch">main</span>
+        <span>from</span>
+        <span class="branch">quant/five-rings</span>
+      </div>
+      <p class="lede rise d2">I'm Dean, co-founder and CTO of <a href="https://vespin.dev">Vespin</a>, the workspace where teams and their coding agents get work done together. <span>We're in YC's Spring 2026 batch. Before this I built trading systems in New York, and before that I played tennis at Stanford.</span></p>
+    </div>
+    <figure class="portrait rise d3">
+      <img src="headshot.jpg" alt="Dean smiling in a white T-shirt with a charcoal sweater over his shoulders, at Kiyomizu-dera in Kyoto at sunset" width="900" height="1200">
+      <figcaption>Kyoto, at Kiyomizu-dera</figcaption>
+    </figure>
+  </div>
+
+  <div class="stats rise d4" role="list">
+    <div class="stat" role="listitem"><b class="add">+1</b><span>company, Vespin</span>
+      <div class="diffbar" aria-hidden="true"><i></i><i style="animation-delay:.05s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.15s"></i><i class="d" style="animation-delay:.2s"></i></div>
+    </div>
+    <div class="stat" role="listitem"><b class="del">&minus;1</b><span>steady paycheck</span></div>
+    <div class="stat" role="listitem"><b>6</b><span>chapters to review</span></div>
+    <div class="stat" role="listitem"><b>21</b><span>years of tennis</span></div>
+  </div>
+</header>
+
+<main class="review">
+  <aside class="index" aria-label="Chapters">
+    <div class="index-head"><span>Chapters</span><span><b id="count">0</b> of 6 reviewed</span></div>
+    <div class="meter"><i id="meter"></i></div>
+    <ol id="index">
+      <li><a href="#saratoga" data-ch="saratoga"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Saratoga</span><span class="yrs">&rsquo;14</span></a></li>
+      <li><a href="#stanford" data-ch="stanford"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Stanford</span><span class="yrs">&rsquo;18</span></a></li>
+      <li><a href="#internships" data-ch="internships"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Internships</span><span class="yrs">&rsquo;19</span></a></li>
+      <li><a href="#five-rings" data-ch="five-rings"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Five Rings</span><span class="yrs">&rsquo;23</span></a></li>
+      <li><a href="#vespin" data-ch="vespin"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vespin</span><span class="yrs">&rsquo;26</span></a></li>
+      <li><a href="#off-court" data-ch="off-court"><span class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Off the court</span><span class="yrs">now</span></a></li>
+    </ol>
+    <p class="index-foot">Each chapter marks itself reviewed once you've read it. This is how Stage, our first product, had you read a pull request.</p>
+  </aside>
+
+  <div class="chapters">
+
+    <!-- 1 -->
+    <section class="chapter" id="saratoga" data-name="Saratoga">
+      <div class="ch-top"><span class="file">hometown.txt</span><span>Through 2018</span></div>
+      <h2><span class="idx">01</span>Saratoga</h2>
+      <div class="story">
+        <p>It starts on a tennis court in Saratoga, California, at age five, with 6 a.m. lessons and a parent at the wheel.</p>
+        <p>Tennis taught me to keep score honestly and to steady myself after a bad game. By senior year I was team captain and MVP, and we went undefeated in 2017. My younger sister Monica and brother Luke picked up racquets too, and they've been closing the gap ever since.</p>
+      </div>
+      <div class="diff" role="figure" aria-label="Changes in hometown.txt">
+        <div class="diff-head"><span>hometown.txt</span><span class="counts"><span class="a">+4</span><span class="r">&minus;1</span></span></div>
+        <table>
+          <tr class="hunk"><td class="ln"></td><td class="sg"></td><td class="code">@@ Saratoga, CA @@</td></tr>
+          <tr class="ctx"><td class="ln">1</td><td class="sg"></td><td class="code">sports_tried: soccer, golf, basketball, swimming, taekwondo</td></tr>
+          <tr class="del"><td class="ln">2</td><td class="sg">&minus;</td><td class="code">favorite_sport: <mark>undecided</mark></td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code">favorite_sport: <mark>tennis</mark>  # since age 5</td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code">role: captain, MVP</td></tr>
+          <tr class="add"><td class="ln">4</td><td class="sg">+</td><td class="code">season_2017: undefeated</td></tr>
+          <tr class="add"><td class="ln">5</td><td class="sg">+</td><td class="code">siblings_who_also_play: 2</td></tr>
+        </table>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Were the 6 a.m. lessons worth it? <em>Yes, though it took about fifteen years to say so.</em></span></li>
+        <li><span>Is Monica's lefty spin still a problem? <em>Yes.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- 2 -->
+    <section class="chapter" id="stanford" data-name="Stanford">
+      <div class="ch-top"><span class="file">stanford/</span><span>2018 to 2023</span></div>
+      <h2><span class="idx">02</span>Stanford</h2>
+      <div class="story">
+        <p>Two degrees in computer science, four years on the varsity tennis team, and one best friend from the very first class of freshman year.</p>
+        <p>I studied systems as an undergrad and AI for my master's. On the court we won the 2021 Pac-12 championship. The team had a rule I still follow: the training that matters most is the training you do when no one is watching.</p>
+        <p>The friend was Charles Pan. We ended up taking nearly every class together. Today he's my co-founder.</p>
+      </div>
+      <figure class="photo">
+        <img src="backhand.jpg" alt="Dean hitting a two-handed backhand in a red Stanford shirt and cap on a green indoor court" width="1086" height="724" loading="lazy">
+        <figcaption>Two-handed backhand, Stanford men's tennis</figcaption>
+      </figure>
+      <div class="diff" role="figure" aria-label="Changes in stanford/">
+        <div class="diff-head"><span>stanford/transcript.md</span><span class="counts"><span class="a">+6</span><span class="r">&minus;0</span></span></div>
+        <table>
+          <tr class="add"><td class="ln">1</td><td class="sg">+</td><td class="code">BS Computer Science, <mark>Systems</mark>  (2022)</td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code">MS Computer Science, <mark>AI</mark>  (2023)</td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code">Pac-12 Champion, men's tennis  (2021)</td></tr>
+          <tr class="add"><td class="ln">4</td><td class="sg">+</td><td class="code">ITA Scholar-Athlete  (2019, 2020, 2021)</td></tr>
+          <tr class="add"><td class="ln">5</td><td class="sg">+</td><td class="code">Course Assistant, CS 142 Web Applications</td></tr>
+          <tr class="add"><td class="ln">6</td><td class="sg">+</td><td class="code">co_founder = "Charles Pan"  # met in class one</td></tr>
+        </table>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Did they really take every class together? <em>Close enough that our transcripts look like a merge conflict.</em></span></li>
+        <li><span>Can an athlete keep up with CS 140? <em>Pintos got finished, mostly between practices.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- 3 -->
+    <section class="chapter" id="internships" data-name="Internships">
+      <div class="ch-top"><span class="file">summers.log</span><span>2019 to 2022</span></div>
+      <h2><span class="idx">03</span>Internships</h2>
+      <div class="story">
+        <p>Five summers, four companies, and a steady drift from hardware toward the people who use software.</p>
+        <p>The summer after freshman year I wrote neural network layers from scratch for a custom edge-AI chip at Quadric. At Apple I clustered kernel panics, computed parallax from LiDAR depth, and shipped Siri features. At Citadel I rebuilt how trading gateways recover when a connection drops.</p>
+      </div>
+      <div class="diff" role="figure" aria-label="Changes in summers.log">
+        <div class="diff-head"><span>summers.log</span><span class="counts"><span class="a">+5</span><span class="r">&minus;0</span></span></div>
+        <table>
+          <tr class="hunk"><td class="ln"></td><td class="sg"></td><td class="code">@@ 2019 @@</td></tr>
+          <tr class="add"><td class="ln">1</td><td class="sg">+</td><td class="code"><mark>Quadric</mark>  six CNN layers on custom silicon</td></tr>
+          <tr class="hunk"><td class="ln"></td><td class="sg"></td><td class="code">@@ 2020 @@</td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code"><mark>Apple</mark>  Core OS: clustered duplicate kernel panics, 84&ndash;89% ARI</td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code"><mark>Apple</mark>  Algorithms R&amp;D: per-pixel parallax from LiDAR depth</td></tr>
+          <tr class="hunk"><td class="ln"></td><td class="sg"></td><td class="code">@@ 2021 @@</td></tr>
+          <tr class="add"><td class="ln">4</td><td class="sg">+</td><td class="code"><mark>Citadel</mark>  redesigned TCP recovery, gateway to connector</td></tr>
+          <tr class="hunk"><td class="ln"></td><td class="sg"></td><td class="code">@@ 2022 @@</td></tr>
+          <tr class="add"><td class="ln">5</td><td class="sg">+</td><td class="code"><mark>Apple</mark>  Siri: three personalization features across five teams</td></tr>
+        </table>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Was the most important skill at Quadric actually latte art? <em>There's a photo log. Ask me.</em></span></li>
+        <li><span>Some of those jobs ran for 8 hours per experiment. <em>Tennis practice fit neatly inside them.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- 4 -->
+    <section class="chapter" id="five-rings" data-name="Five Rings">
+      <div class="ch-top"><span class="file">five-rings/</span><span>Aug 2023 to Feb 2026</span></div>
+      <h2><span class="idx">04</span>Five Rings</h2>
+      <div class="story">
+        <p>Two and a half years in New York building trading systems where a bad deploy costs real money, so you learn to review carefully.</p>
+        <p>I wrote order-placing robots, pricing engines, market-data bridges, and message transport in C++ and Python. Then I built the firm's in-house coding agent, which developers, traders, and quants across the firm came to use. I also ran the 2024 summer internship: 24 interns, 11 mentors, and lectures on architecture and C++.</p>
+        <p>Watching that agent spread is how I learned where the bottleneck moves when code gets cheap: to reviewing it, and to keeping track of the agents writing it.</p>
+      </div>
+      <div class="diff" role="figure" aria-label="Changes in five-rings/">
+        <div class="diff-head"><span>five-rings/desk.cpp</span><span class="counts"><span class="a">+5</span><span class="r">&minus;0</span></span></div>
+        <table>
+          <tr class="add"><td class="ln">1</td><td class="sg">+</td><td class="code">OrderRobot robot{ pricing_engine, market_data_bridge };</td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code">Transport transport{ /* fast, then faster */ };</td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code">CodingAgent agent{ <mark>"used across the firm"</mark> };</td></tr>
+          <tr class="add"><td class="ln">4</td><td class="sg">+</td><td class="code">Internship summer_2024{ .interns = 24, .mentors = 11 };</td></tr>
+          <tr class="add"><td class="ln">5</td><td class="sg">+</td><td class="code">// every deploy ships with a rollback plan</td></tr>
+        </table>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Did the coding agent write any of this site? <em>No comment.</em></span></li>
+        <li><span>Is there a rollback plan for leaving? <em>No. That was the point.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- 5 -->
+    <section class="chapter" id="vespin" data-name="Vespin">
+      <div class="ch-top"><span class="file">vespin/</span><span>Feb 2026 to now</span></div>
+      <h2><span class="idx">05</span>Vespin</h2>
+      <div class="story">
+        <p>In February 2026 Pete Koomen told us we were in YC's next batch. Charles and I quit the same week.</p>
+        <p>We started with Stage, a code review tool that split pull requests into short chapters, ordered so they read like a book. It reached 500 weekly users growing 70% a week, with teams like Legora and n8n, and it went free for open source.</p>
+        <p>Then we followed the problem upstream. Vespin is the workspace for teams and their coding agents: agents hand off work, ask when they need you, and post to one inbox. You can run them on your own Claude or Codex plan and check in from your phone.</p>
+      </div>
+      <div class="diff" role="figure" aria-label="Changes in vespin/">
+        <div class="diff-head"><span>about/role.md</span><span class="counts"><span class="a">+3</span><span class="r">&minus;2</span></span></div>
+        <table>
+          <tr class="del"><td class="ln">1</td><td class="sg">&minus;</td><td class="code">Software Developer, <mark>Five Rings</mark></td></tr>
+          <tr class="add"><td class="ln">1</td><td class="sg">+</td><td class="code">Co-founder &amp; CTO, <mark>Vespin</mark>  (YC P26)</td></tr>
+          <tr class="del"><td class="ln">2</td><td class="sg">&minus;</td><td class="code">product: Stage, <mark>code review in chapters</mark></td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code">product: Vespin, <mark>one inbox for your team and its agents</mark></td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code">side_project: Luke, an engineering manager in your Mac notch</td></tr>
+        </table>
+      </div>
+      <div class="kv">
+        <div><b>500</b><span>weekly users at Demo Day</span></div>
+        <div><b>70%</b><span>week-over-week growth</span></div>
+        <div><b>2</b><span>founders, 1 first class</span></div>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Is this page laid out like a Stage review? <em>Old habits.</em></span></li>
+        <li><span>Luke, the open-source app that lives in your notch, shares a name with my brother. <em>He has not been consulted.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- 6 -->
+    <section class="chapter" id="off-court" data-name="Off the court">
+      <div class="ch-top"><span class="file">~/.config/dean</span><span>always</span></div>
+      <h2><span class="idx">06</span>Off the court</h2>
+      <div class="story">
+        <p>Still on a tennis court most weeks. Otherwise, boxing, an abacus, and a quietly competitive relationship with latte art.</p>
+        <p>I speak Spanish, I like tools that make builders faster, and I believe what I said back in college: tennis is a very mental sport, and so is everything else worth doing.</p>
+      </div>
+      <div class="diff" role="figure" aria-label="Changes in dotfile">
+        <div class="diff-head"><span>~/.config/dean</span><span class="counts"><span class="a">+5</span><span class="r">&minus;1</span></span></div>
+        <table>
+          <tr class="ctx"><td class="ln">1</td><td class="sg"></td><td class="code">sport = "tennis"</td></tr>
+          <tr class="add"><td class="ln">2</td><td class="sg">+</td><td class="code">cross_training = "boxing"</td></tr>
+          <tr class="add"><td class="ln">3</td><td class="sg">+</td><td class="code">mental_math = "abacus"</td></tr>
+          <tr class="add"><td class="ln">4</td><td class="sg">+</td><td class="code">languages = ["English", "Espa&ntilde;ol", "C++", "TypeScript"]</td></tr>
+          <tr class="del"><td class="ln">5</td><td class="sg">&minus;</td><td class="code">latte_art = "<mark>blob</mark>"</td></tr>
+          <tr class="add"><td class="ln">5</td><td class="sg">+</td><td class="code">latte_art = "<mark>photo log, still in progress</mark>"</td></tr>
+          <tr class="add"><td class="ln">6</td><td class="sg">+</td><td class="code">train_when_no_one_is_watching = true</td></tr>
+        </table>
+      </div>
+      <h3>Things to double check</h3>
+      <ul class="checks">
+        <li><span>Want a hitting partner in SF or New York? <em>Leave a comment below.</em></span></li>
+      </ul>
+      <button class="mark" type="button" aria-pressed="false"><span class="check"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.3 8 3" stroke="#06130b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Mark as reviewed</span></button>
+    </section>
+
+    <!-- review -->
+    <section class="submit" id="review">
+      <h2>Finish your review</h2>
+      <p>Comments go straight to my inbox. I read every one, and I'm quick to reply to founders, engineers, and anyone building with agents.</p>
+      <form class="box" id="review-form">
+        <label for="comment" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your comment</label>
+        <textarea id="comment" name="comment" placeholder="Leave a comment. Say hi, ask about Vespin, or tell me which chapter needs work."></textarea>
+        <fieldset>
+          <legend>Review type</legend>
+          <label class="opt"><input type="radio" name="kind" value="Comment" checked><div><b>Comment</b><span>General feedback, a question, or hello.</span></div></label>
+          <label class="opt"><input type="radio" name="kind" value="Approve"><div><b>Approve</b><span>You'd like to try Vespin with your team.</span></div></label>
+          <label class="opt"><input type="radio" name="kind" value="Request changes"><div><b>Request changes</b><span>You've spotted a bug. In the site, or in me.</span></div></label>
+        </fieldset>
+        <div class="box-foot"><small>Opens your mail app</small><button class="btn" type="submit">Submit review</button></div>
+      </form>
+      <div class="links">
+        <a href="mailto:dastratakos@gmail.com">Email<span>dastratakos@gmail.com</span></a>
+        <a href="https://x.com/DeanStratakos">X<span>@DeanStratakos</span></a>
+        <a href="https://www.linkedin.com/in/dean-stratakos/">LinkedIn<span>in/dean-stratakos</span></a>
+        <a href="https://github.com/dastratakos">GitHub<span>dastratakos</span></a>
+        <a href="https://vespin.dev">Vespin<span>vespin.dev</span></a>
+        <a href="https://www.ycombinator.com/companies/vespin">Y Combinator<span>Spring 2026</span></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>Dean Stratakos, 2026</span>
+  <span>SF and NYC</span>
+</footer>
+
+<script>
+(function () {
+  const chapters = Array.from(document.querySelectorAll('.chapter'));
+  const links = Array.from(document.querySelectorAll('#index a'));
+  const countEl = document.getElementById('count');
+  const meter = document.getElementById('meter');
+  const mpName = document.getElementById('mp-name');
+  const mpCount = document.getElementById('mp-count');
+  const segs = Array.from(document.querySelectorAll('#mp-segs i'));
+  const reviewed = new Set();
+  const manualOff = new Set();
+
+  function render(currentId) {
+    chapters.forEach((ch, i) => {
+      const on = reviewed.has(ch.id);
+      ch.classList.toggle('reviewed', on);
+      const btn = ch.querySelector('.mark');
+      btn.setAttribute('aria-pressed', on);
+      btn.querySelector('.lbl').textContent = on ? 'Reviewed' : 'Mark as reviewed';
+      links[i].classList.toggle('reviewed', on);
+      segs[i].classList.toggle('on', on);
+    });
+    if (currentId) {
+      links.forEach(a => a.classList.toggle('current', a.dataset.ch === currentId));
+      segs.forEach((s, i) => s.classList.toggle('cur', chapters[i].id === currentId && !reviewed.has(currentId)));
+      const ch = document.getElementById(currentId);
+      if (ch) mpName.textContent = ch.dataset.name;
+    }
+    const n = reviewed.size;
+    countEl.textContent = n;
+    mpCount.textContent = n + ' of 6 reviewed';
+    meter.style.width = (n / chapters.length * 100) + '%';
+  }
+
+  let current = chapters[0].id;
+  function onScroll() {
+    const vh = window.innerHeight;
+    // current chapter: the last whose top is above 40% of viewport
+    let cur = chapters[0].id;
+    chapters.forEach(ch => { if (ch.getBoundingClientRect().top < vh * 0.4) cur = ch.id; });
+    // reviewed: chapter bottom scrolled above 65% of viewport
+    chapters.forEach(ch => {
+      if (ch.getBoundingClientRect().bottom < vh * 0.65 && !manualOff.has(ch.id)) reviewed.add(ch.id);
+    });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+      chapters.forEach(ch => { if (!manualOff.has(ch.id)) reviewed.add(ch.id); });
+    }
+    current = cur;
+    render(cur);
+  }
+
+  chapters.forEach(ch => {
+    ch.querySelector('.mark').addEventListener('click', () => {
+      if (reviewed.has(ch.id)) { reviewed.delete(ch.id); manualOff.add(ch.id); }
+      else { reviewed.add(ch.id); manualOff.delete(ch.id); }
+      render(current);
+    });
+  });
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(() => { onScroll(); ticking = false; }); ticking = true; }
+  }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  document.getElementById('review-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const kind = e.target.kind.value;
+    const body = e.target.comment.value.trim();
+    const subject = kind === 'Approve' ? 'LGTM: Vespin' : kind === 'Request changes' ? 'Requesting changes' : 'A comment on your site';
+    window.location.href = 'mailto:dastratakos@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign lab: Dean Stratakos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0d0e; --fg:#f3f3f1; --muted:#8d8d89; --line:#232325; --card:#151517; --accent:#d9f24a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font-family:Geist, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:1240px; margin:0 auto; padding:72px 28px 120px; }
+  h1 { font-weight:500; font-size:clamp(34px,5vw,56px); letter-spacing:-0.035em; line-height:1.02; margin:0 0 18px; }
+  p.lede { color:var(--muted); font-size:18px; line-height:1.55; max-width:62ch; margin:0 0 56px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:28px; }
+  a.card { display:block; color:inherit; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; transition:transform .25s ease, border-color .25s ease; }
+  a.card:hover { transform:translateY(-3px); border-color:#3a3a3d; }
+  a.card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .thumb { aspect-ratio:16/10; background:#1d1d20 center top/cover no-repeat; border-bottom:1px solid var(--line); }
+  .meta { padding:18px 20px 22px; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; }
+  .num { font-family:"Geist Mono", monospace; font-size:13px; color:var(--accent); padding-top:3px; }
+  .name { font-size:19px; font-weight:500; letter-spacing:-0.01em; }
+  .desc { grid-column:2; color:var(--muted); font-size:14.5px; line-height:1.5; }
+  footer { margin-top:64px; color:var(--muted); font-size:14px; }
+  @media (prefers-reduced-motion: reduce) { a.card { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Six directions for deanstratakos.com</h1>
+  <p class="lede">Each one is a full first draft built from the same content. Open them, poke at them, and tell me what you like and what you don't: a layout from one, a typeface from another, a detail from a third. We'll mix and iterate from there.</p>
+  <div class="grid">
+    <a class="card" href="inbox.html"><div class="thumb" style="background-image:url(shots/inbox.jpg)"></div><div class="meta"><span class="num">01</span><span class="name">The Inbox</span><span class="desc">The site is an inbox, like Vespin. Threads for each part of your story; the contact section is an ask.</span></div></a>
+    <a class="card" href="chapters.html"><div class="thumb" style="background-image:url(shots/chapters.jpg)"></div><div class="meta"><span class="num">02</span><span class="name">Life, reviewed in chapters</span><span class="desc">Your career as a pull request, read the way Stage reads PRs: in ordered chapters with diffs.</span></div></a>
+    <a class="card" href="court.html"><div class="thumb" style="background-image:url(shots/court.jpg)"></div><div class="meta"><span class="num">03</span><span class="name">Center Court</span><span class="desc">Bold, sporty, poster-like. Hard-court lines are the layout grid and the résumé is a scoreboard.</span></div></a>
+    <a class="card" href="almanac.html"><div class="thumb" style="background-image:url(shots/almanac.jpg)"></div><div class="meta"><span class="num">04</span><span class="name">The Almanac</span><span class="desc">Quiet and literary. A serif reading column with margin notes and running lists, closest to Eve's spirit.</span></div></a>
+    <a class="card" href="abacus.html"><div class="thumb" style="background-image:url(shots/abacus.jpg)"></div><div class="meta"><span class="num">05</span><span class="name">Abacus</span><span class="desc">Minimal and tactile. Slide the beads on an abacus to move through the years of your life.</span></div></a>
+    <a class="card" href="desk.html"><div class="thumb" style="background-image:url(shots/desk.jpg)"></div><div class="meta"><span class="num">06</span><span class="name">Desk</span><span class="desc">A playground: draggable windows over a living wallpaper you can restyle, like Eve's settings panel.</span></div></a>
+  </div>
+  <footer>Redesign lab, first round. Content brief: <a href="BRIEF.md" style="color:inherit">BRIEF.md</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dean Stratakos</title>
+<meta name="description" content="Dean Stratakos, co-founder and CTO of Vespin (YC P26).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eeeeeb;
+    --paper-2: #e6e6e2;
+    --ink: #141414;
+    --ink-2: #3a3a38;
+    --muted: #6d6d69;
+    --line: #d4d4cf;
+    --accent: #d6ef2f;
+    --accent-deep: #9cb312;
+    --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* abacus geometry (vertical rods) */
+    --bead-along: 30px;
+    --bead-across: 60px;
+    --heaven: 86px;
+    --beam: 14px;
+    --rail: 18px;
+    --rail-bottom: 46px;
+    --ease-clack: cubic-bezier(.22, 1.35, .38, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color .2s; }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--accent); color: var(--ink); }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+  /* top bar */
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+  .mark { font-weight: 600; letter-spacing: -.01em; text-decoration: none; }
+  .mark span { color: var(--muted); font-weight: 400; }
+  nav.links { display: flex; gap: 22px; font-size: 15px; color: var(--ink-2); }
+  nav.links a { text-decoration: none; }
+  nav.links a:hover { text-decoration: underline; }
+  .sound { font: 500 13px/1 var(--mono); background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 10px; border-radius: 999px; cursor: pointer; }
+  .sound[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "intro abacus" "readout abacus"; grid-template-rows: auto 1fr; column-gap: 56px; align-items: start; padding: 28px 0 96px; }
+  .hero-intro { grid-area: intro; }
+  .hero-readout { grid-area: readout; }
+  .abacus-wrap { grid-area: abacus; position: sticky; top: 24px; }
+  h1 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.035em; font-weight: 500; margin: 0 0 22px; }
+  h1 em { font-style: normal; color: var(--muted); }
+  .lede { color: var(--ink-2); max-width: 30em; margin: 0 0 36px; }
+
+  .tally { display: flex; align-items: flex-end; gap: 18px; padding: 22px 0 18px; border-top: 1px solid var(--line); }
+  .tally-num { font: 500 76px/0.8 var(--mono); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+  .tally-label { font-size: 14px; color: var(--muted); line-height: 1.35; padding-bottom: 2px; }
+  .tally-label b { color: var(--ink); font-weight: 500; }
+  .actions { display: flex; gap: 10px; margin-bottom: 26px; }
+  .btn { font: 500 14px/1 var(--sans); padding: 11px 16px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; transition: transform .15s, background .2s; }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: var(--ink); }
+
+  /* chapter panel */
+  .panel { min-height: 300px; }
+  .panel-inner { transition: opacity .28s ease, transform .28s ease; }
+  .panel-inner.swap { opacity: 0; transform: translateY(6px); }
+  .ch-year { font: 400 14px/1 var(--mono); color: var(--muted); margin-bottom: 10px; }
+  .ch-title { font-size: 28px; line-height: 1.1; letter-spacing: -.02em; font-weight: 500; margin: 0 0 4px; }
+  .ch-role { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
+  .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .facts li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; font-size: 16px; color: var(--ink-2); }
+  .facts li::before { content: ""; width: 22px; height: 12px; margin-top: 6px; border-radius: 50%; background: linear-gradient(180deg, #555552 0%, #262625 48%, #0e0e0e 52%, #000 100%); box-shadow: 0 1px 1px rgba(0,0,0,.25); }
+  .hint { font-size: 15px; color: var(--muted); }
+
+  /* ABACUS */
+  .abacus-wrap { position: relative; }
+  .frame {
+    position: relative;
+    padding: var(--rail) var(--rail) var(--rail-bottom);
+    border-radius: 18px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 1px, rgba(0,0,0,0) 1px 3px),
+      linear-gradient(180deg, #f4f4f1 0%, #dcdcd8 45%, #c9c9c4 100%);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 -1px 0 rgba(0,0,0,.12) inset,
+      0 2px 3px rgba(0,0,0,.08),
+      0 24px 48px -18px rgba(20,20,18,.35),
+      0 60px 90px -40px rgba(20,20,18,.28);
+  }
+  .field {
+    position: relative;
+    display: flex;
+    height: 430px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #e3e3df, #ecece8 40%, #e2e2de);
+    box-shadow: 0 2px 6px rgba(0,0,0,.14) inset, 0 0 0 1px rgba(0,0,0,.06) inset;
+    overflow: visible;
+  }
+  .beam {
+    position: absolute; left: -6px; right: -6px; top: var(--heaven); height: var(--beam);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 1px, rgba(0,0,0,0) 1px 3px),
+      linear-gradient(180deg, #f6f6f3, #cfcfca 60%, #babab5);
+    border-radius: 3px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 3px 6px rgba(0,0,0,.18);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .beam::after { /* unit dots like a soroban */
+    content: ""; position: absolute; inset: 0 6px;
+    background: radial-gradient(circle, rgba(0,0,0,.35) 1.6px, transparent 2.2px) center / calc(100% / 7) 100% repeat-x;
+  }
+  .col {
+    position: relative; flex: 1 1 0; cursor: grab; touch-action: none;
+    border-radius: 6px; -webkit-tap-highlight-color: transparent;
+  }
+  .col:active { cursor: grabbing; }
+  .col:focus-visible { outline-offset: -2px; }
+  .col:hover .rod { background: linear-gradient(90deg, #8b8b86, #f7f7f4 45%, #8f8f8a); }
+  .rod {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-50%);
+    background: linear-gradient(90deg, #8f8f8a, #eeeeea 45%, #9b9b96);
+    border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.15);
+  }
+  .bead {
+    position: absolute; left: 50%; top: 0;
+    width: var(--bead-across); height: var(--bead-along);
+    border-radius: 50%;
+    background:
+      radial-gradient(60% 50% at 34% 26%, rgba(255,255,255,.32), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, #5c5c58 0%, #2c2c2a 47%, #121212 53%, #050505 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 4px 7px -2px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35);
+    transform: translate3d(-50%, var(--y, 0px), 0);
+    transition: transform 560ms var(--ease-clack), background .35s;
+    transition-delay: var(--d, 0ms);
+    z-index: 2;
+    will-change: transform;
+  }
+  .bead.heaven { z-index: 2; }
+  .col.active .bead.heaven {
+    background:
+      radial-gradient(60% 50% at 34% 26%, rgba(255,255,255,.65), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, #f3ff86 0%, var(--accent) 47%, #b9d01d 53%, var(--accent-deep) 100%);
+  }
+  .dragging .bead { transition: none !important; }
+  .year {
+    position: absolute; left: 50%; bottom: calc(-1 * var(--rail-bottom) + 12px); transform: translateX(-50%);
+    font: 500 13px/1 var(--mono); color: #7a7a75; letter-spacing: .02em;
+    text-shadow: 0 1px 0 rgba(255,255,255,.8);
+    pointer-events: none; transition: color .25s;
+  }
+  .col.active .year { color: var(--ink); }
+  .col.counted .year::after { content: ""; position: absolute; left: 50%; top: -9px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; transform: translateX(-50%); }
+  .abacus-caption { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .kbd { font: 500 12px/1 var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; color: var(--ink-2); background: var(--paper); }
+
+  /* sections */
+  section.block { padding: 88px 0; border-top: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px; }
+  h2 { font-size: clamp(30px, 3vw, 42px); line-height: 1.05; letter-spacing: -.03em; font-weight: 500; margin: 0 0 24px; }
+  .about-photo { grid-column: 1 / span 5; margin: 0; }
+  .about-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 14px; display: block; filter: saturate(.85); }
+  .about-photo figcaption, .tennis figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .about-text { grid-column: 7 / span 6; align-self: center; }
+  .about-text p { margin: 0 0 18px; color: var(--ink-2); max-width: 34em; }
+  blockquote { margin: 36px 0 0; padding: 0 0 0 20px; border-left: 2px solid var(--ink); font-size: 21px; line-height: 1.4; letter-spacing: -.01em; }
+  blockquote cite { display: block; font: 400 13px/1.4 var(--mono); color: var(--muted); font-style: normal; margin-top: 10px; letter-spacing: 0; }
+
+  .now-head { grid-column: 1 / span 4; }
+  .now-head p { color: var(--muted); margin: 0; max-width: 22em; }
+  .now-items { grid-column: 5 / span 8; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card { background: #f6f6f3; border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .card h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; font-weight: 500; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .card .meta { font: 400 13px/1.3 var(--mono); color: var(--muted); }
+  .card .go { margin-top: auto; font-weight: 500; }
+  .inbox { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px; font-size: 13.5px; }
+  .inbox div { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 9px 10px; border-radius: 7px; }
+  .inbox div + div { border-top: 1px solid var(--line); border-radius: 0; }
+  .inbox b { font-weight: 500; }
+  .inbox span { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+  .inbox .ask { color: var(--ink-2); grid-column: 1 / -1; margin-top: -4px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); margin-right: 6px; font-size: 12px; }
+  .pill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .notch { background: var(--ink); color: #f2f2ef; border-radius: 0 0 22px 22px; padding: 14px 18px 16px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; }
+  .notch .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(214,239,47,.18); animation: pulse 2.4s ease-in-out infinite; flex: none; }
+  .notch .mono { font-family: var(--mono); color: #a7a7a2; margin-left: auto; font-size: 12px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(214,239,47,0); } }
+
+  .tennis { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: end; margin: 0; }
+  .tennis img { width: 100%; border-radius: 14px; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+  .tennis-text p { color: var(--ink-2); margin: 0 0 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .stats div { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .stats b { display: block; font: 500 28px/1.1 var(--mono); color: var(--ink); letter-spacing: -.04em; margin-bottom: 4px; }
+
+  .contact { padding: 110px 0 60px; border-top: 1px solid var(--line); }
+  .contact h2 { font-size: clamp(44px, 7vw, 104px); letter-spacing: -.05em; margin: 0 0 14px; line-height: .95; }
+  .contact .mail { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; }
+  .elsewhere { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 40px; font-size: 16px; }
+  footer { display: flex; justify-content: space-between; gap: 20px; padding: 28px 0 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 70px; }
+  footer .mono { font-family: var(--mono); }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* tablet */
+  @media (max-width: 1080px) {
+    .hero { grid-template-columns: 1fr; grid-template-areas: "intro" "abacus" "readout"; row-gap: 36px; }
+    .abacus-wrap { position: relative; top: 0; }
+    .panel { min-height: 0; }
+    .now-head, .now-items { grid-column: 1 / -1; }
+  }
+
+  /* mobile: rods turn horizontal */
+  @media (max-width: 720px) {
+    :root {
+      --bead-along: 26px;
+      --bead-across: 42px;
+      --heaven: 62px;
+      --beam: 10px;
+      --rail: 12px;
+      --rail-left: 46px;
+    }
+    body { font-size: 16px; }
+    .wrap { padding: 0 20px; }
+    header.top { padding: 18px 0; }
+    nav.links { display: none; }
+    .hero { padding: 8px 0 64px; gap: 28px; }
+    .lede { margin-bottom: 0; }
+    .frame { padding: var(--rail) var(--rail) var(--rail) var(--rail-left); border-radius: 14px; }
+    .field { flex-direction: column; height: auto; }
+    .col { flex: none; height: 50px; }
+    .beam { left: auto; right: var(--heaven); top: -6px; bottom: -6px; width: var(--beam); height: auto;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.25) 0 1px, rgba(0,0,0,0) 1px 3px), linear-gradient(90deg, #f6f6f3, #cfcfca 60%, #babab5); }
+    .beam::after { inset: 6px 0; background: radial-gradient(circle, rgba(0,0,0,.35) 1.4px, transparent 2px) center / 100% calc(100% / 7) repeat-y; }
+    .rod { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 4px; transform: translateY(-50%);
+      background: linear-gradient(180deg, #8f8f8a, #eeeeea 45%, #9b9b96); }
+    .col:hover .rod { background: linear-gradient(180deg, #8f8f8a, #eeeeea 45%, #9b9b96); }
+    .bead { left: 0; top: 50%; width: var(--bead-along); height: var(--bead-across);
+      transform: translate3d(var(--x, 0px), -50%, 0);
+      background:
+        radial-gradient(50% 60% at 30% 30%, rgba(255,255,255,.32), rgba(255,255,255,0) 70%),
+        linear-gradient(90deg, #5c5c58 0%, #2c2c2a 47%, #121212 53%, #050505 100%); }
+    .col.active .bead.heaven { background:
+        radial-gradient(50% 60% at 30% 30%, rgba(255,255,255,.65), rgba(255,255,255,0) 70%),
+        linear-gradient(90deg, #f3ff86 0%, var(--accent) 47%, #b9d01d 53%, var(--accent-deep) 100%); }
+    .year { left: calc(-1 * var(--rail-left) + 8px); bottom: auto; top: 50%; transform: translateY(-50%); font-size: 12px; }
+    .col.counted .year::after { left: auto; right: -8px; top: 50%; transform: translateY(-50%); }
+    .abacus-caption .kb { display: none; }
+    .tally-num { font-size: 60px; }
+    section.block { padding: 64px 0; }
+    .grid { gap: 28px; }
+    .about-photo, .about-text { grid-column: 1 / -1; }
+    .now-items { grid-template-columns: 1fr; }
+    .tennis { grid-template-columns: 1fr; gap: 24px; }
+    .contact { padding: 72px 0 40px; }
+    footer { flex-direction: column; gap: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bead, .panel-inner { transition: none !important; }
+    .notch .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#">Dean Stratakos <span>/ abacus</span></a>
+    <nav class="links" aria-label="Elsewhere">
+      <a href="https://vespin.dev">Vespin</a>
+      <a href="https://x.com/DeanStratakos">X</a>
+      <a href="https://github.com/dastratakos">GitHub</a>
+      <a href="mailto:dastratakos@gmail.com">Email</a>
+    </nav>
+    <button class="sound" type="button" aria-pressed="false" id="sound">Sound off</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hello">
+      <div class="hero-intro">
+        <h1 id="hello">I build tools for builders. <em>Count along.</em></h1>
+        <p class="lede">I'm Dean, co-founder and CTO of <a href="https://vespin.dev">Vespin</a> (YC Spring 2026). Each rod on this abacus is a chapter of how I got here. Push its beads to the beam to read it.</p>
+      </div>
+
+      <div class="hero-readout">
+
+        <div class="tally" aria-live="polite">
+          <div class="tally-num" id="tally">00</div>
+          <div class="tally-label"><b id="tally-of">of 23 beads counted.</b><br>Every bead is something I built, shipped, or won.</div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="all">Count them all</button>
+          <button class="btn ghost" type="button" id="clear">Clear the frame</button>
+        </div>
+
+        <div class="panel" aria-live="polite">
+          <div class="panel-inner" id="panel"></div>
+        </div>
+      </div>
+
+      <div class="abacus-wrap">
+        <div class="frame">
+          <div class="field" id="field" role="group" aria-label="Abacus of chapters. Each rod is a year.">
+            <div class="beam" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="abacus-caption">
+          <span>Tap a rod, or drag its beads.</span>
+          <span class="kb"><span class="kbd">←</span> <span class="kbd">→</span> to move, <span class="kbd">↑</span> <span class="kbd">↓</span> to count</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="about">
+      <div class="grid">
+        <figure class="about-photo">
+          <img src="headshot.jpg" alt="Dean smiling at Kiyomizu-dera in Kyoto at sunset, a charcoal sweater over his shoulders." width="900" height="1200" loading="lazy">
+          <figcaption>Kiyomizu-dera, Kyoto.</figcaption>
+        </figure>
+        <div class="about-text">
+          <h2 id="about">Hi, I'm Dean.</h2>
+          <p>Charles Pan and I met in our very first class at Stanford and have been building together ever since. In February 2026 we quit our jobs at Five Rings, went through Y Combinator, and started the company that became Vespin.</p>
+          <p>Before that I spent two and a half years writing trading systems in C++ and Python, and built the firm's in-house coding agent. Before that: a BS and MS in computer science at Stanford, four years on the varsity tennis team, and internships at Apple, Citadel, and Quadric.</p>
+          <p>I've played tennis since I was five. These days I also box, keep sharp on the abacus, and make a decent latte.</p>
+          <blockquote>
+            The most important training you put in is the training you do when no one is watching you.
+            <cite>A principle from the Stanford tennis team I still work by</cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="now">
+      <div class="grid">
+        <div class="now-head">
+          <h2 id="now">Now</h2>
+          <p>What I'm building in New York and San Francisco, late 2026.</p>
+        </div>
+        <div class="now-items">
+          <article class="card">
+            <div class="meta">Co-founder &amp; CTO, YC P26</div>
+            <h3>Vespin</h3>
+            <p>The unified workspace for teams and agents. Your coding agents post to one inbox only when they need you, and anyone on the team can jump in.</p>
+            <div class="inbox" aria-hidden="true">
+              <div><b>Teammate invitations</b><span>40m</span><p class="ask" style="margin:0">Run the memberships migration on preview? <br><span class="pill on">Approve</span><span class="pill">Decline</span></p></div>
+              <div><b>Weekly digest email</b><span>1h</span></div>
+            </div>
+            <p class="meta">It started as Stage, code review that splits a pull request into chapters.</p>
+            <a class="go" href="https://vespin.dev">vespin.dev</a>
+          </article>
+          <article class="card">
+            <div class="meta">Open source side project</div>
+            <h3>Luke</h3>
+            <p>An engineering manager for your coding agents that lives in your Mac notch. It watches your sessions, speaks up when one needs you, and relays your instructions back.</p>
+            <div class="notch" aria-hidden="true"><span class="dot"></span>Agent 2 needs your review<span class="mono">3 running</span></div>
+            <a class="go" href="https://x.com/DeanStratakos">See it on X</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="court">
+      <div class="grid">
+        <figure class="tennis">
+          <div>
+            <img src="backhand.jpg" alt="Dean hitting a two-handed backhand in Stanford red on a green indoor court." width="1086" height="724" loading="lazy">
+            <figcaption>Stanford men's tennis.</figcaption>
+          </div>
+          <div class="tennis-text">
+            <h2 id="court">On the court</h2>
+            <p>“Tennis is a very mental sport. You can play tons of matches and practice for endless hours, but if you are not mentally strong, then you will not see success.”</p>
+            <p>Same with startups.</p>
+            <div class="stats">
+              <div><b>5</b>age I started playing</div>
+              <div><b>2021</b>Pac-12 champions with Stanford</div>
+              <div><b>3×</b>ITA Scholar-Athlete</div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="hi">
+      <h2 id="hi">Say hello.</h2>
+      <a class="mail" href="mailto:dastratakos@gmail.com">dastratakos@gmail.com</a>
+      <div class="elsewhere">
+        <a href="https://x.com/DeanStratakos">X</a>
+        <a href="https://www.linkedin.com/in/dean-stratakos/">LinkedIn</a>
+        <a href="https://github.com/dastratakos">GitHub</a>
+        <a href="https://vespin.dev">Vespin</a>
+        <a href="https://www.ycombinator.com/companies/vespin">Y Combinator</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Dean Stratakos</span>
+    <span class="mono">Seven rods, twenty-three beads.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const CHAPTERS = [
+    { year: '2018', title: 'Stanford', role: 'BS and MS in Computer Science, varsity men’s tennis', facts: [
+      'Met Charles Pan in our very first class, freshman year.',
+      'BS in Computer Science, Systems track.',
+      'MS in Computer Science, AI track.',
+      'Course assistant for CS 142, Web Applications.' ] },
+    { year: '2019', title: 'Quadric', role: 'Software engineering intern, edge AI chips', facts: [
+      'Wrote six CNN layers from scratch for custom hardware.',
+      'Did it the summer after freshman year.',
+      'Perfected latte art on the office machine, with a photo log to prove it.' ] },
+    { year: '2020', title: 'Apple', role: 'Core OS Platform Triage, then Algorithms R&D', facts: [
+      'Clustered duplicate kernel panic reports with ML, 84 to 89% ARI.',
+      'Computed per-pixel parallax for iPhone video from LiDAR depth.',
+      'Open-sourced the homography estimation work.' ] },
+    { year: '2021', title: 'Citadel, and a title', role: 'Market Connectivity intern; Stanford men’s tennis', facts: [
+      'Redesigned TCP recovery between market gateway and connector nodes.',
+      'Won the Pac-12 Championship with Stanford.',
+      'ITA Scholar-Athlete for the third year running.' ] },
+    { year: '2022', title: 'Apple Siri', role: 'Siri Information Intelligence, Seattle', facts: [
+      'Shipped three Siri personalization features across five teams.',
+      'Shipped Classy, a social app for courses, to the App Store and Play Store.' ] },
+    { year: '2023', title: 'Five Rings', role: 'Software developer, quant trading, New York', facts: [
+      'Built trading systems in C++ and Python: order robots, pricing engines, market-data bridges.',
+      'Built the firm’s in-house coding agent, used by devs, traders, and quants.',
+      'Ran the 2024 summer internship: 24 interns, 11 mentors.',
+      'Lectured on system architecture and C++.' ] },
+    { year: '2026', title: 'Vespin', role: 'Co-founder & CTO, Y Combinator Spring 2026', facts: [
+      'Quit Five Rings in February to start a company with Charles.',
+      'Went through YC and presented at Demo Day.',
+      'Launched Stage, code review in chapters: 500 weekly users, growing 70% a week.',
+      'Now building Vespin, one inbox for your team and its coding agents.' ] },
+  ];
+  const TOTAL = CHAPTERS.reduce((n, c) => n + c.facts.length, 0);
+
+  const field = document.getElementById('field');
+  const panel = document.getElementById('panel');
+  const tallyEl = document.getElementById('tally');
+  const tallyOf = document.getElementById('tally-of');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const horizontalMQ = matchMedia('(max-width: 720px)');
+
+  const state = CHAPTERS.map(() => ({ p: 0 }));
+  let active = -1;
+  const cols = [];
+
+  CHAPTERS.forEach((ch, i) => {
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.tabIndex = i === CHAPTERS.length - 1 ? 0 : -1;
+    col.setAttribute('role', 'button');
+    col.setAttribute('aria-pressed', 'false');
+    col.setAttribute('aria-label', `${ch.year}, ${ch.title}. ${ch.facts.length} beads.`);
+    col.innerHTML = '<div class="rod"></div>' +
+      '<span class="bead heaven"></span>' +
+      ch.facts.map(() => '<span class="bead earth"></span>').join('') +
+      `<span class="year" aria-hidden="true">${ch.year}</span>`;
+    field.appendChild(col);
+    cols.push(col);
+  });
+
+  const px = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+
+  function geometry(col) {
+    const horiz = horizontalMQ.matches;
+    const len = horiz ? col.clientWidth : col.clientHeight;
+    const L = px('--bead-along');
+    const heaven = px('--heaven');
+    const beam = px('--beam');
+    return { horiz, len, L, heaven, beam, earth: len - heaven - beam, pad: 3 };
+  }
+
+  // position every bead on a rod from progress p (0 = resting, 1 = counted)
+  function place(i, stagger) {
+    const col = cols[i];
+    const g = geometry(col);
+    const p = state[i].p;
+    const earth = col.querySelectorAll('.bead.earth');
+    const n = earth.length;
+    const lerp = (a, b) => a + (b - a) * p;
+    earth.forEach((b, k) => {
+      const counted = g.pad + k * g.L;                         // stacked against the beam
+      const rest = g.earth - g.pad - (n - k) * g.L;             // stacked at the far rail
+      const s = lerp(rest, counted);                            // distance from beam
+      const coord = g.horiz ? (g.earth - s - g.L) : (g.heaven + g.beam + s);
+      b.style.setProperty(g.horiz ? '--x' : '--y', coord + 'px');
+      const order = p > .5 ? k : n - 1 - k;
+      b.style.setProperty('--d', stagger ? order * 34 + 'ms' : '0ms');
+    });
+    const h = col.querySelector('.bead.heaven');
+    const sh = lerp(g.heaven - g.pad - g.L, g.pad);
+    const hc = g.horiz ? (g.earth + g.beam + sh) : (g.heaven - sh - g.L);
+    h.style.setProperty(g.horiz ? '--x' : '--y', hc + 'px');
+    h.style.setProperty('--d', stagger ? '40ms' : '0ms');
+  }
+
+  // a soft wooden clack
+  let audio = null, soundOn = false;
+  function clack(delay = 0) {
+    if (!soundOn) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime + delay / 1000;
+    const len = 0.05;
+    const buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 6);
+    const src = audio.createBufferSource(); src.buffer = buf;
+    const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900 + Math.random() * 500; bp.Q.value = 3;
+    const gain = audio.createGain(); gain.gain.value = 0.5;
+    src.connect(bp).connect(gain).connect(audio.destination);
+    src.start(t);
+  }
+
+  function tally() {
+    const n = state.reduce((s, st, i) => s + (st.p > .5 ? CHAPTERS[i].facts.length : 0), 0);
+    tallyEl.textContent = String(n).padStart(2, '0');
+    tallyOf.textContent = n === TOTAL ? `of ${TOTAL}. All counted.` : `of ${TOTAL} beads counted.`;
+  }
+
+  function renderPanel(i) {
+    const html = i < 0
+      ? `<p class="hint">Nothing counted yet. Start with any rod; 2026 is where I am now.</p>`
+      : (() => {
+          const ch = CHAPTERS[i];
+          return `<div class="ch-year">${ch.year}${i === CHAPTERS.length - 1 ? ' to now' : ''}</div>
+            <h2 class="ch-title">${ch.title}</h2>
+            <p class="ch-role">${ch.role}</p>
+            <ul class="facts">${ch.facts.map(f => `<li>${f}</li>`).join('')}</ul>`;
+        })();
+    if (reduce.matches) { panel.innerHTML = html; return; }
+    panel.classList.add('swap');
+    setTimeout(() => { panel.innerHTML = html; panel.classList.remove('swap'); }, 160);
+  }
+
+  function setActive(i) {
+    if (active === i) return;
+    if (active >= 0) cols[active].classList.remove('active');
+    active = i;
+    if (i >= 0) cols[i].classList.add('active');
+    renderPanel(i);
+  }
+
+  function setCounted(i, on, { stagger = true, focusPanel = true } = {}) {
+    state[i].p = on ? 1 : 0;
+    cols[i].classList.toggle('counted', on);
+    cols[i].setAttribute('aria-pressed', String(on));
+    place(i, stagger && !reduce.matches);
+    clack(140);
+    tally();
+    if (focusPanel) {
+      if (on) setActive(i);
+      else if (active === i) {
+        const last = state.map((s, k) => s.p > .5 ? k : -1).filter(k => k >= 0).pop();
+        setActive(last ?? -1);
+      }
+    }
+  }
+
+  function toggle(i) {
+    const counted = state[i].p > .5;
+    if (counted && active !== i) { setActive(i); return; }
+    setCounted(i, !counted);
+  }
+
+  // pointer: tap or drag along the rod
+  cols.forEach((col, i) => {
+    let start = null;
+    col.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      col.setPointerCapture(e.pointerId);
+      const g = geometry(col);
+      const n = col.querySelectorAll('.bead.earth').length;
+      start = { x: e.clientX, y: e.clientY, p: state[i].p, travel: g.earth - 2 * g.pad - n * g.L, moved: false, horiz: g.horiz };
+    });
+    col.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const delta = start.horiz ? (e.clientX - start.x) : (start.y - e.clientY);
+      if (!start.moved && Math.abs(delta) > 6) { start.moved = true; field.classList.add('dragging'); }
+      if (!start.moved) return;
+      state[i].p = Math.min(1, Math.max(0, start.p + delta / start.travel));
+      place(i, false);
+    });
+    const end = () => {
+      if (!start) return;
+      field.classList.remove('dragging');
+      if (!start.moved) toggle(i);
+      else setCounted(i, state[i].p > .5, { stagger: false });
+      start = null;
+    };
+    col.addEventListener('pointerup', end);
+    col.addEventListener('pointercancel', end);
+    col.addEventListener('focus', () => cols.forEach((c, k) => c.tabIndex = k === i ? 0 : -1));
+    col.addEventListener('keydown', (e) => {
+      const horiz = horizontalMQ.matches;
+      const next = horiz ? 'ArrowDown' : 'ArrowRight', prev = horiz ? 'ArrowUp' : 'ArrowLeft';
+      const up = horiz ? 'ArrowRight' : 'ArrowUp', down = horiz ? 'ArrowLeft' : 'ArrowDown';
+      if (e.key === next || e.key === prev) {
+        e.preventDefault();
+        const j = Math.max(0, Math.min(cols.length - 1, i + (e.key === next ? 1 : -1)));
+        cols[j].focus();
+      } else if (e.key === up) { e.preventDefault(); if (state[i].p < .5) setCounted(i, true); else setActive(i); }
+      else if (e.key === down) { e.preventDefault(); if (state[i].p > .5) setCounted(i, false); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); }
+    });
+  });
+
+  document.getElementById('all').addEventListener('click', () => {
+    cols.forEach((_, i) => {
+      if (state[i].p > .5) return;
+      const run = () => setCounted(i, true);
+      reduce.matches ? run() : setTimeout(run, i * 110);
+    });
+  });
+  document.getElementById('clear').addEventListener('click', () => {
+    cols.forEach((_, i) => {
+      if (state[i].p < .5) return;
+      const run = () => setCounted(i, false);
+      reduce.matches ? run() : setTimeout(run, (cols.length - 1 - i) * 70);
+    });
+  });
+  const soundBtn = document.getElementById('sound');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+    clack();
+  });
+
+  const relayout = () => cols.forEach((_, i) => place(i, false));
+  addEventListener('resize', relayout);
+  horizontalMQ.addEventListener('change', relayout);
+
+  // first paint: everything resting, then count "now"
+  relayout();
+  tally();
+  renderPanel(-1);
+  const now = CHAPTERS.length - 1;
+  if (reduce.matches) setCounted(now, true, { stagger: false });
+  else setTimeout(() => setCounted(now, true), 650);
+})();
+</script>
+</body>
+</html>

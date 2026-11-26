@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dean Stratakos — Center Court</title>
+<meta name="description" content="Dean Stratakos, co-founder and CTO of Vespin (YC Spring 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Doto:wght@700;900&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surround: #2c6a49;
+    --surround-deep: #24593d;
+    --court: #1f4f8f;
+    --court-deep: #183f75;
+    --line: #f6f8f2;
+    --ball: #dff23c;
+    --ink: #08142b;
+    --lw: clamp(2px, 0.32vw, 5px);
+    --alley: 12.5%;
+    --gutter: clamp(18px, 3vw, 44px);
+    --display: "Anton", "Oswald", Impact, sans-serif;
+    --text: "Inter Tight", system-ui, -apple-system, sans-serif;
+    --dots: "Doto", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--surround);
+    color: var(--line);
+    font-family: var(--text);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* hard-court grit */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: .09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ball); outline-offset: 4px; border-radius: 2px; }
+  ::selection { background: var(--ball); color: var(--ink); }
+
+  /* ---------- top surround / nav ---------- */
+  .top {
+    width: min(1180px, 92vw);
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 26px 0 38px;
+    font-weight: 600; font-size: 14px; letter-spacing: .02em;
+  }
+  .top .mark { font-family: var(--display); font-size: 22px; letter-spacing: .04em; text-decoration: none; }
+  .top nav { display: flex; gap: clamp(14px, 2.4vw, 30px); }
+  .top nav a { text-decoration: none; opacity: .85; padding: 4px 0; border-bottom: 2px solid transparent; transition: border-color .2s, opacity .2s; }
+  .top nav a:hover { opacity: 1; border-color: var(--ball); }
+
+  /* ---------- the court ---------- */
+  .court {
+    position: relative;
+    width: min(1180px, 92vw);
+    margin: 0 auto;
+    background:
+      linear-gradient(var(--line), var(--line)) calc(var(--alley)) 0 / var(--lw) 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(100% - var(--alley)) 0 / var(--lw) 100% no-repeat,
+      radial-gradient(120% 60% at 50% 0%, #245aa1 0%, transparent 60%),
+      var(--court);
+    border: var(--lw) solid var(--line);
+    box-shadow: 0 0 0 clamp(14px, 2.2vw, 30px) rgba(0,0,0,.06);
+  }
+  /* center marks on both baselines */
+  .court::before, .court::after {
+    content: ""; position: absolute; left: 50%; width: var(--lw); height: clamp(14px, 1.6vw, 22px);
+    background: var(--line); transform: translateX(-50%);
+  }
+  .court::before { top: 0; }
+  .court::after { bottom: 0; }
+
+  .inside { padding-left: calc(var(--alley) + var(--gutter)); padding-right: calc(var(--alley) + var(--gutter)); }
+  .service-line { position: relative; }
+  .service-line::after {
+    content: ""; position: absolute; bottom: calc(var(--lw) * -1); left: var(--alley); right: var(--alley);
+    height: var(--lw); background: var(--line);
+  }
+  .service-line.at-top::after { bottom: auto; top: 0; }
+
+  /* ---------- hero (top backcourt) ---------- */
+  .hero {
+    position: relative;
+    padding-top: clamp(70px, 9vw, 130px);
+    padding-bottom: clamp(60px, 7vw, 110px);
+    overflow: visible;
+  }
+  .name {
+    font-family: var(--display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: .84;
+    letter-spacing: -.005em;
+    margin: 0;
+    padding: 0 var(--gutter);
+    font-size: clamp(66px, 18.2vw, 262px);
+    color: var(--line);
+    position: relative; z-index: 2;
+  }
+  .name span { display: block; }
+  .name .first { font-size: 1.0em; }
+  .name .last { font-size: 1.0em; margin-top: .035em; }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .is-in .reveal { opacity: 1; transform: none; }
+  .is-in .reveal.d1 { transition-delay: .05s; }
+  .is-in .reveal.d2 { transition-delay: .16s; }
+  .is-in .reveal.d3 { transition-delay: .3s; }
+  .is-in .reveal.d4 { transition-delay: .44s; }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: var(--gutter);
+    margin-top: clamp(34px, 4vw, 56px);
+    align-items: end;
+    position: relative; z-index: 2;
+  }
+  .lede {
+    font-size: clamp(20px, 1.9vw, 27px);
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    margin: 0;
+    max-width: 30ch;
+  }
+  .lede strong { color: var(--ball); font-weight: 600; }
+  .now {
+    justify-self: end;
+    text-align: right;
+    font-size: 14px; line-height: 1.5; opacity: .9;
+  }
+  .now b { display: block; font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: .02em; line-height: 1; margin-bottom: 6px; color: var(--ball); }
+
+  /* ball + shadow + mark */
+  .ball-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .ball, .shadow, .ballmark { position: absolute; left: 0; top: 0; will-change: transform; }
+  .ball {
+    width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f6ff9c 0%, var(--ball) 38%, #b6cc1c 100%);
+    box-shadow: inset -3px -4px 6px rgba(70,90,0,.35);
+    pointer-events: auto; cursor: pointer; border: 0; padding: 0;
+  }
+  .ball::before, .ball::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85); clip-path: inset(0 55% 0 0);
+  }
+  .ball::after { clip-path: inset(0 0 0 55%); transform: rotate(180deg); }
+  .shadow {
+    width: 32px; height: 10px; margin: -5px 0 0 -16px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(3,12,30,.55), transparent);
+  }
+  .ballmark {
+    width: 34px; height: 14px; margin: -7px 0 0 -17px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(246,248,242,.32), transparent 80%);
+    opacity: 0; transition: opacity 1.2s;
+  }
+  .ballmark.on { opacity: 1; }
+
+  /* ---------- service boxes ---------- */
+  .boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+  .boxes::before { /* center service line */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--lw);
+    background: var(--line); transform: translateX(-50%);
+  }
+  .box { padding: clamp(40px, 5vw, 76px) var(--gutter); position: relative; }
+  .box:first-child { padding-left: calc(var(--alley) / 0.5 * 0.5 + var(--gutter)); }
+  .boxes .box:first-child { padding-left: calc(var(--alley) * 2 + var(--gutter)); }
+  .boxes .box:last-child { padding-right: calc(var(--alley) * 2 + var(--gutter)); }
+
+  h2 {
+    font-family: var(--display); font-weight: 400; text-transform: uppercase;
+    font-size: clamp(36px, 4.4vw, 64px); line-height: .92; letter-spacing: .005em;
+    margin: 0 0 22px;
+  }
+  h3 {
+    font-family: var(--display); font-weight: 400; text-transform: uppercase;
+    font-size: clamp(26px, 2.6vw, 36px); line-height: .95; letter-spacing: .01em;
+    margin: 0 0 10px;
+  }
+  p { margin: 0 0 1em; max-width: 60ch; }
+  .muted { opacity: .82; }
+
+  .portrait {
+    position: relative; margin: 0;
+    aspect-ratio: 4 / 5;
+    max-width: 380px;
+    margin-left: auto;
+  }
+  .portrait img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block;
+    border: var(--lw) solid var(--line);
+  }
+  .portrait figcaption { font-size: 13px; margin-top: 10px; opacity: .8; text-align: right; }
+
+  /* ---------- net ---------- */
+  .net {
+    position: relative;
+    height: 74px;
+    margin: 0 calc(-1 * clamp(14px, 2.2vw, 30px) - var(--lw));
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .net::before { /* mesh */
+    content: ""; position: absolute; left: 0; right: 0; top: 14px; bottom: 6px;
+    background:
+      repeating-linear-gradient(90deg, rgba(8,20,43,.55) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(0deg, rgba(8,20,43,.55) 0 1px, transparent 1px 9px);
+    box-shadow: 0 16px 26px -10px rgba(0,0,0,.35);
+  }
+  .net .tape {
+    position: absolute; left: 0; right: 0; top: 4px; height: 16px; background: var(--line);
+    box-shadow: 0 2px 0 rgba(0,0,0,.15);
+  }
+  .net .post { position: absolute; top: 0; width: 12px; height: 74px; background: #0d1d33; border-radius: 3px; }
+  .net .post.l { left: 0; } .net .post.r { right: 0; }
+  .net .sign {
+    position: relative; z-index: 1;
+    background: var(--ink); color: var(--line);
+    font-family: var(--display); font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .14em; text-transform: uppercase;
+    padding: 9px 18px 8px; margin-top: 8px;
+    border: 2px solid var(--line);
+  }
+  .net .sign em { font-style: normal; color: var(--ball); }
+
+  /* ---------- far service boxes: now playing ---------- */
+  .vespin-link {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-top: 10px;
+    background: var(--ball); color: var(--ink);
+    font-weight: 700; font-size: 15px; text-decoration: none;
+    padding: 13px 20px; border-radius: 999px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .vespin-link:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); }
+  .vespin-link svg { width: 16px; height: 16px; }
+  .features { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 12px; max-width: 46ch; }
+  .features li { padding-left: 22px; position: relative; font-size: 16px; }
+  .features li::before { content: ""; position: absolute; left: 0; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--ball); }
+
+  .side { display: grid; gap: 28px; }
+  .side article p { font-size: 15.5px; margin-bottom: .4em; }
+  .side .tag { font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--ball); }
+  .side a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .side a:hover { color: var(--ball); }
+
+  /* ---------- far backcourt ---------- */
+  .backcourt { padding-top: clamp(56px, 7vw, 110px); padding-bottom: clamp(70px, 8vw, 130px); }
+
+  /* scoreboard */
+  .board {
+    background:
+      radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.5px) 0 0 / 6px 6px,
+      linear-gradient(180deg, #111915, #070b09);
+    border-radius: 10px;
+    padding: clamp(16px, 2vw, 26px) clamp(14px, 2.2vw, 30px) clamp(10px, 1.4vw, 18px);
+    box-shadow: 0 0 0 6px #1b2420, 0 0 0 8px #33413a, 0 30px 60px -20px rgba(0,0,0,.6);
+    color: #ffd23e;
+    margin: 0 calc(var(--gutter) * -0.5);
+  }
+  .board-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid rgba(255,210,62,.22);
+    padding-bottom: 12px; margin-bottom: 4px;
+    font-family: var(--dots); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(14px, 1.5vw, 20px); letter-spacing: .08em;
+  }
+  .board-top .live { color: #ff5a3c; display: inline-flex; align-items: center; gap: 8px; }
+  .board-top .live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #ff5a3c; box-shadow: 0 0 10px #ff5a3c; animation: blink 1.6s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .board details { border-bottom: 1px solid rgba(255,210,62,.12); }
+  .board details:last-child { border-bottom: 0; }
+  .board summary {
+    list-style: none; cursor: pointer;
+    display: grid; grid-template-columns: 26px minmax(0,1.1fr) minmax(0,1.6fr) auto;
+    align-items: center; gap: clamp(10px, 1.6vw, 22px);
+    padding: 12px 4px;
+  }
+  .board summary::-webkit-details-marker { display: none; }
+  .board summary:hover .org { color: #fff2b8; }
+  .board .srv { width: 12px; height: 12px; border-radius: 50%; }
+  .board .serving .srv { background: var(--ball); box-shadow: 0 0 12px var(--ball); }
+  .board .org {
+    font-family: var(--dots); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(20px, 2.3vw, 34px); line-height: 1; letter-spacing: .04em;
+    text-shadow: 0 0 14px rgba(255,200,40,.45);
+    transition: color .2s;
+  }
+  .board .role { font-family: var(--text); color: #e9e3c8; font-size: 15px; line-height: 1.3; opacity: .9; }
+  .board .yrs {
+    font-family: var(--dots); font-weight: 900; font-size: clamp(20px, 2.3vw, 34px); line-height: 1;
+    color: #fff; text-shadow: 0 0 12px rgba(255,255,255,.35); text-align: right; white-space: nowrap;
+  }
+  .board .serving .yrs { color: var(--ball); text-shadow: 0 0 14px rgba(223,242,60,.5); }
+  .board .detail { padding: 0 4px 18px calc(26px + clamp(10px, 1.6vw, 22px)); color: #dcd7bd; font-size: 15px; max-width: 72ch; }
+  .board .detail ul { margin: 0; padding-left: 18px; }
+  .board .detail li { margin: 4px 0; }
+  .board-foot { font-family: var(--text); font-size: 12.5px; color: rgba(233,227,200,.6); padding-top: 10px; }
+
+  /* photo + quote */
+  .shot {
+    position: relative; margin: clamp(60px, 7vw, 110px) calc(var(--gutter) * -1) 0;
+    display: grid; grid-template-columns: 1fr;
+  }
+  .shot .frame { position: relative; overflow: hidden; border: var(--lw) solid var(--line); aspect-ratio: 3 / 2; background: var(--ink); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; display: block; filter: url(#duotone); transform: scale(1.04); transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .shot:hover img { transform: scale(1.0); }
+  .shot blockquote {
+    position: absolute; left: clamp(18px, 3vw, 44px); bottom: clamp(18px, 3vw, 44px);
+    margin: 0; max-width: 17ch;
+    font-family: var(--display); text-transform: uppercase; font-weight: 400;
+    font-size: clamp(28px, 4vw, 60px); line-height: .95; color: var(--line);
+    text-shadow: 0 2px 30px rgba(8,20,43,.5);
+  }
+  .shot blockquote em { font-style: normal; color: var(--ball); }
+  .shot figcaption { font-size: 13px; opacity: .8; margin-top: 12px; padding: 0 var(--gutter); display: flex; justify-content: space-between; gap: 16px; }
+
+  /* stats strip */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    margin-top: clamp(50px, 6vw, 90px);
+    border-top: var(--lw) solid var(--line);
+    border-bottom: var(--lw) solid var(--line);
+    margin-left: calc(-1 * (var(--alley) / (1 - 2 * 0.125)) );
+  }
+  .stats { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+  .stat { padding: 26px clamp(12px, 1.8vw, 24px) 24px; border-left: var(--lw) solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat .big { font-family: var(--display); font-size: clamp(44px, 5.6vw, 86px); line-height: .9; color: var(--ball); display: block; margin-bottom: 10px; }
+  .stat .big small { font-size: .62em; vertical-align: baseline; margin-left: 3px; }
+  .stat span:last-child { font-size: 14.5px; line-height: 1.35; display: block; }
+
+  /* ---------- bottom surround: contact ---------- */
+  .contact {
+    width: min(1180px, 92vw); margin: 0 auto;
+    padding: clamp(80px, 10vw, 150px) 0 40px;
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end;
+  }
+  .contact h2 { font-size: clamp(56px, 9vw, 140px); line-height: .92; margin: 0; }
+  .contact h2 span { color: var(--ball); display: block; }
+  .links { display: grid; gap: 0; border-top: 2px solid rgba(246,248,242,.5); }
+  .links a {
+    display: flex; justify-content: space-between; align-items: center;
+    text-decoration: none; padding: 16px 2px;
+    border-bottom: 2px solid rgba(246,248,242,.5);
+    font-weight: 600; font-size: clamp(17px, 1.6vw, 21px);
+    transition: padding .25s, color .2s;
+  }
+  .links a small { font-weight: 500; opacity: .75; font-size: 14px; }
+  .links a:hover { color: var(--ball); padding-left: 12px; }
+  footer {
+    width: min(1180px, 92vw); margin: 0 auto; padding: 30px 0 40px;
+    display: flex; justify-content: space-between; gap: 20px; font-size: 13px; opacity: .75;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 860px) {
+    :root { --alley: 7%; }
+    .hero-meta { grid-template-columns: 1fr; }
+    .now { justify-self: start; text-align: left; }
+    .boxes { grid-template-columns: 1fr; }
+    .boxes::before { display: none; }
+    .boxes .box:first-child, .boxes .box:last-child { padding-left: calc(var(--alley) + var(--gutter)); padding-right: calc(var(--alley) + var(--gutter)); }
+    .boxes .box + .box { padding-top: 0; }
+    .portrait { margin: 0; max-width: 100%; aspect-ratio: 4 / 4.4; }
+    .portrait figcaption { text-align: left; }
+    .board summary { grid-template-columns: 18px 1fr auto; }
+    .board summary .role { grid-column: 2 / 4; grid-row: 2; font-size: 13.5px; }
+    .board .detail { padding-left: 4px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: var(--lw) solid var(--line); }
+    .contact { grid-template-columns: 1fr; }
+    .shot .frame { aspect-ratio: auto; }
+    .shot img { aspect-ratio: 3 / 2; height: auto; transform: none; }
+    .shot blockquote { position: static; padding: 20px 18px 22px; max-width: none; font-size: 32px; background: var(--ink); }
+    .shot figcaption { padding: 0; }
+    .shot { margin-left: 0; margin-right: 0; }
+    .board { margin: 0; }
+    .stats { margin-left: 0; margin-right: 0; }
+  }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .top nav a:nth-child(2) { display: none; }
+    .name { padding: 0 calc(var(--gutter) * .5); }
+    .stat span:last-child { font-size: 13px; }
+    footer { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .board-top .live::before { animation: none; }
+    .shot img { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="duotone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.03 0.12 0.87"/>
+      <feFuncG type="table" tableValues="0.08 0.31 0.95"/>
+      <feFuncB type="table" tableValues="0.17 0.56 0.24"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Dean Stratakos, home">DS</a>
+  <nav aria-label="Sections">
+    <a href="#now">Now</a>
+    <a href="#record">Record</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="court" id="top">
+  <!-- top backcourt -->
+  <section class="hero service-line" id="hero" aria-label="Introduction">
+    <h1 class="name"><span class="first reveal d1">Dean</span><span class="last reveal d2">Stratakos</span></h1>
+    <div class="hero-meta inside">
+      <p class="lede reveal d3">I build tools for builders. Co-founder and CTO of <strong>Vespin</strong>, the workspace where teams and coding agents work side by side.</p>
+      <p class="now reveal d4"><b>YC Spring 2026</b>Stanford CS, former varsity tennis.<br>SF / NYC</p>
+    </div>
+    <div class="ball-layer" aria-hidden="false">
+      <span class="ballmark" id="ballmark"></span>
+      <span class="shadow" id="shadow"></span>
+      <button class="ball" id="ball" type="button" aria-label="Serve the ball again"></button>
+    </div>
+  </section>
+
+  <!-- near service boxes -->
+  <section class="boxes" aria-label="About">
+    <div class="box">
+      <h2>Born on<br>a court</h2>
+      <p>I picked up a racquet at five in Saratoga, California, captained my high school team through an undefeated season, and played four years of varsity at Stanford, where we won the 2021 Pac-12 title.</p>
+      <p>Off the court I studied computer science (BS in Systems, MS in AI), then spent two and a half years at Five Rings writing trading systems in C++ and Python and building the firm's in-house coding agent.</p>
+      <p class="muted">In February 2026 I quit to start a company with Charles Pan, my best friend since our first class at Stanford.</p>
+    </div>
+    <div class="box">
+      <figure class="portrait">
+        <img src="headshot.jpg" alt="Dean smiling at Kiyomizu-dera in Kyoto at sunset, a charcoal sweater over his shoulders" >
+        <figcaption>Kyoto, at Kiyomizu-dera</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="net" role="separator" aria-label="Net">
+    <span class="tape"></span>
+    <span class="post l"></span><span class="post r"></span>
+    <span class="sign">Now playing <em>Vespin</em></span>
+  </div>
+
+  <!-- far service boxes -->
+  <section class="boxes service-line" id="now" aria-label="What I'm building">
+    <div class="box">
+      <h2>Vespin</h2>
+      <p>The unified workspace for teams and agents. Your agents only reach your inbox when something needs you; teammates and agents hand off work in one place, and every task keeps moving, day and night.</p>
+      <ul class="features">
+        <li>One inbox for every agent you run</li>
+        <li>Bring your own Claude or Codex plan, or your own keys</li>
+        <li>Mac app at your desk, web app on your phone</li>
+        <li>Start agents from Slack or the <code>vespin</code> CLI</li>
+      </ul>
+      <a class="vespin-link" href="https://vespin.dev" target="_blank" rel="noopener">Visit vespin.dev
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M6 4h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+    <div class="box side">
+      <article>
+        <span class="tag">Before Vespin</span>
+        <h3>Stage</h3>
+        <p>Code review that splits a pull request into short, ordered chapters, so you read it like a book. 500 weekly users within weeks of launch, teams like Legora and n8n, free for open source.</p>
+      </article>
+      <article>
+        <span class="tag">Open source</span>
+        <h3>Luke</h3>
+        <p>An engineering manager for your coding agents that lives in your Mac notch. It watches your sessions, speaks up when they need you, and relays your instructions back.</p>
+      </article>
+      <article>
+        <span class="tag">From the archive</span>
+        <h3>Side rallies</h3>
+        <p><a href="https://github.com/dastratakos/Homography-Estimation" target="_blank" rel="noopener">Homography estimation</a>, Classy (a course app on both app stores), a Q-learning scheduler for a tennis shop's racquet stringing, and <a href="https://github.com/dastratakos" target="_blank" rel="noopener">more on GitHub</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- far backcourt -->
+  <section class="backcourt inside" id="record" aria-label="Career record">
+    <h2>The record</h2>
+    <div class="board" role="group" aria-label="Career scoreboard">
+      <div class="board-top"><span>Dean Stratakos</span><span class="live">Live</span></div>
+
+      <details class="serving" open>
+        <summary><span class="srv" title="Serving"></span><span class="org">Vespin</span><span class="role">Co-founder &amp; CTO, YC P26</span><span class="yrs">26–NOW</span></summary>
+        <div class="detail"><ul>
+          <li>Started as Stage, code review for the agentic era. Presented at YC Demo Day.</li>
+          <li>Now the workspace where teams and their coding agents share one inbox.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Five Rings</span><span class="role">Software Developer</span><span class="yrs">23–26</span></summary>
+        <div class="detail"><ul>
+          <li>Built the firm's in-house coding agent on AWS Bedrock, used by developers, traders, and quants.</li>
+          <li>Order-placing robots, asset pricing engines, market-data bridges, and message transport in C++ and Python.</li>
+          <li>Ran the 2024 summer internship: 24 dev interns, 11 mentors, lectures on architecture and C++.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Stanford</span><span class="role">MS Computer Science (AI), CS 142 course assistant</span><span class="yrs">22–23</span></summary>
+        <div class="detail">Taught web applications to a few hundred students while finishing the master's.</div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Apple</span><span class="role">Siri Information Intelligence</span><span class="yrs">2022</span></summary>
+        <div class="detail">Shipped three Siri personalization features across five teams.</div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Citadel</span><span class="role">Market Connectivity</span><span class="yrs">2021</span></summary>
+        <div class="detail">Redesigned the TCP recovery mechanism between market gateway and connector nodes.</div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Apple</span><span class="role">Algorithms R&amp;D and Core OS</span><span class="yrs">2020</span></summary>
+        <div class="detail"><ul>
+          <li>Per-pixel parallax for iPhone video from LiDAR depth, plus homography estimation for outliers.</li>
+          <li>ML clustering of duplicate kernel panic reports, 84 to 89% ARI on new signatures.</li>
+        </ul></div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Quadric</span><span class="role">Edge AI hardware startup</span><span class="yrs">2019</span></summary>
+        <div class="detail">Wrote six CNN layers from scratch for custom hardware, the summer after freshman year.</div>
+      </details>
+      <details>
+        <summary><span class="srv"></span><span class="org">Stanford</span><span class="role">BS Computer Science (Systems), varsity men's tennis</span><span class="yrs">18–22</span></summary>
+        <div class="detail">2021 Pac-12 Champion. ITA Scholar-Athlete in 2019, 2020, and 2021. Pac-12 All-Academic.</div>
+      </details>
+      <p class="board-foot">Select a row for the full point.</p>
+    </div>
+
+    <figure class="shot">
+      <div class="frame">
+        <img src="backhand.jpg" alt="Dean hitting a two-handed backhand in Stanford red on a green indoor court" >
+        <blockquote>The training that counts is the training you do <em>when no one is watching.</em></blockquote>
+      </div>
+      <figcaption><span>Stanford varsity, 2018 to 2022</span><span>A team rule I still work by</span></figcaption>
+    </figure>
+
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><span class="big">2021</span><span>Pac-12 Champion with Stanford men's tennis</span></div>
+      <div class="stat" role="listitem"><span class="big">3<small>×</small></span><span>ITA Scholar-Athlete, 2019 to 2021</span></div>
+      <div class="stat" role="listitem"><span class="big">24</span><span>Interns run through the 2024 Five Rings program</span></div>
+      <div class="stat" role="listitem"><span class="big">P26</span><span>Y Combinator, Spring 2026 batch</span></div>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact" aria-label="Contact">
+  <h2>Next match<span>let's talk</span></h2>
+  <div class="links">
+    <a href="mailto:dastratakos@gmail.com">Email <small>dastratakos@gmail.com</small></a>
+    <a href="https://x.com/DeanStratakos" target="_blank" rel="noopener">X <small>@DeanStratakos</small></a>
+    <a href="https://www.linkedin.com/in/dean-stratakos/" target="_blank" rel="noopener">LinkedIn <small>dean-stratakos</small></a>
+    <a href="https://github.com/dastratakos" target="_blank" rel="noopener">GitHub <small>dastratakos</small></a>
+  </div>
+</section>
+<footer>
+  <span>Dean Stratakos, 2026</span>
+  <span>Drawn to regulation court proportions, more or less.</span>
+</footer>
+
+<script>
+(() => {
+  const hero = document.getElementById('hero');
+  const ball = document.getElementById('ball');
+  const shadow = document.getElementById('shadow');
+  const mark = document.getElementById('ballmark');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // positions as fractions of hero box: ground track from start to bounce to rest
+  function points() {
+    const w = hero.clientWidth, h = hero.clientHeight;
+    const mobile = w < 700;
+    return {
+      w, h,
+      start: { x: -0.06 * w, y: (mobile ? 0.08 : 0.16) * h },
+      bounce: { x: (mobile ? 0.66 : 0.66) * w, y: (mobile ? 0.17 : 0.30) * h },
+      rest: { x: (mobile ? 0.84 : 0.84) * w, y: (mobile ? 0.21 : 0.36) * h },
+      apex1: mobile ? 0.16 * h : 0.34 * h,
+      apex2: mobile ? 0.06 * h : 0.10 * h,
+    };
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function place(gx, gy, height) {
+    ball.style.transform = `translate(${gx}px, ${gy - height}px) rotate(${gx * 1.4}deg)`;
+    const s = Math.max(0.35, 1 - height / 260);
+    shadow.style.transform = `translate(${gx}px, ${gy + 12}px) scale(${s})`;
+    shadow.style.opacity = String(Math.max(0.15, s));
+  }
+  function rest() {
+    const p = points();
+    place(p.rest.x, p.rest.y, 0);
+    mark.style.transform = `translate(${p.bounce.x}px, ${p.bounce.y + 12}px)`;
+    mark.classList.add('on');
+  }
+  let raf;
+  function serve() {
+    cancelAnimationFrame(raf);
+    mark.classList.remove('on');
+    const p = points();
+    const d1 = 1100, d2 = 650, d3 = 380;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = now - t0;
+      if (t < d1) {
+        const u = t / d1;
+        const e = u; // linear ground travel reads as real flight
+        const gx = lerp(p.start.x, p.bounce.x, e), gy = lerp(p.start.y, p.bounce.y, e);
+        // descending arc: starts high, peaks early, lands at bounce
+        const hgt = p.apex1 * (1 - u) * (0.6 + 1.4 * u) * (u < 1 ? 1 : 0) + (1 - u) * 60;
+        place(gx, gy, Math.max(0, hgt));
+      } else if (t < d1 + d2) {
+        if (!mark.classList.contains('on')) {
+          mark.style.transform = `translate(${p.bounce.x}px, ${p.bounce.y + 12}px)`;
+          mark.classList.add('on');
+        }
+        const u = (t - d1) / d2;
+        const gx = lerp(p.bounce.x, p.rest.x, u * 0.82), gy = lerp(p.bounce.y, p.rest.y, u * 0.82);
+        place(gx, gy, 4 * p.apex2 * u * (1 - u));
+      } else if (t < d1 + d2 + d3) {
+        const u = (t - d1 - d2) / d3;
+        const k = 0.82 + 0.18 * (1 - Math.pow(1 - u, 3));
+        const gx = lerp(p.bounce.x, p.rest.x, k), gy = lerp(p.bounce.y, p.rest.y, k);
+        place(gx, gy, 4 * (p.apex2 * 0.18) * u * (1 - u));
+      } else {
+        place(p.rest.x, p.rest.y, 0);
+        return;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (reduce) { rest(); hero.classList.add('is-in'); return; }
+    serve();
+    setTimeout(() => hero.classList.add('is-in'), 650);
+  }
+  ball.addEventListener('click', () => { if (!reduce) serve(); });
+  window.addEventListener('resize', () => { cancelAnimationFrame(raf); rest(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+})();
+</script>
+</body>
+</html>

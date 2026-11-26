@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dean Stratakos — Inbox</title>
+<meta name="description" content="Dean Stratakos, co-founder & CTO of Vespin (YC P26). An inbox, because that's what I build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --app:#eef0f1;
+  --pane:#ffffff;
+  --well:#f6f7f8;
+  --line:#e4e6e9;
+  --line-strong:#d3d6db;
+  --ink:#0f1215;
+  --ink-2:#3a3f46;
+  --muted:#6c727b;
+  --faint:#9aa0a8;
+  --court:#14684b;
+  --court-soft:#e6f1ec;
+  --ball:#d9f24a;
+  --sel:#f2f4f3;
+  --radius:10px;
+  --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif:"Instrument Serif", ui-serif, Georgia, serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--ink);
+  background:var(--app);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"ss01","cv11";
+}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--court);outline-offset:2px;border-radius:6px}
+
+/* ---------- frame ---------- */
+.app{
+  height:100vh;height:100dvh;display:grid;
+  grid-template-columns:60px 360px 1fr;
+  padding:10px;gap:10px;
+}
+.rail{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;
+}
+.mono{
+  width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-family:var(--serif);font-size:20px;letter-spacing:-.02em;
+  margin-bottom:14px;text-decoration:none;
+}
+.rail-btn{
+  width:38px;height:38px;border-radius:9px;display:grid;place-items:center;border:0;background:transparent;
+  color:var(--muted);cursor:pointer;text-decoration:none;position:relative;transition:background .15s,color .15s;
+}
+.rail-btn:hover{background:rgba(15,18,21,.06);color:var(--ink)}
+.rail-btn[aria-current="true"]{background:var(--pane);color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.04),0 0 0 1px var(--line)}
+.rail-btn svg{width:18px;height:18px}
+.rail-btn .tip{
+  position:absolute;left:46px;top:50%;transform:translate(-4px,-50%);white-space:nowrap;
+  background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;
+  transition:opacity .15s,transform .15s;z-index:5
+}
+.rail-btn:hover .tip,.rail-btn:focus-visible .tip{opacity:1;transform:translate(0,-50%)}
+.rail .spacer{flex:1}
+.rail .me{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 18%;margin-top:8px;border:2px solid var(--pane);box-shadow:0 0 0 1px var(--line)}
+
+.pane{background:var(--pane);border-radius:14px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,18,21,.04);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+
+/* ---------- list ---------- */
+.list-head{padding:18px 18px 12px;display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line)}
+.list-head h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{color:var(--court);font-weight:600}
+.list-head .kbd-hint{margin-left:auto;font-size:11.5px;color:var(--faint);display:flex;gap:4px;align-items:center}
+kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:0 5px;line-height:16px;color:var(--ink-2);background:var(--pane)}
+.threads{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+.thread{
+  display:grid;grid-template-columns:34px 1fr auto;gap:2px 12px;align-items:start;
+  padding:11px 12px 12px;border-radius:10px;cursor:pointer;text-decoration:none;position:relative;
+  transition:background .12s;
+}
+.thread:hover{background:var(--well)}
+.thread[aria-current="true"]{background:var(--sel);box-shadow:inset 0 0 0 1px var(--line)}
+.glyph{
+  grid-row:span 2;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:-.02em;color:var(--ink-2);
+  background:var(--well);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden
+}
+.glyph img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(1.9);transform-origin:50% 28%}
+.glyph.dark{background:var(--ink);color:#fff;box-shadow:none}
+.glyph.court{background:var(--court);color:#fff;box-shadow:none}
+.glyph.ball{background:var(--ball);color:#1b2400;box-shadow:none}
+.t-title{font-weight:600;font-size:13.5px;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:flex;align-items:center;gap:6px}
+.t-time{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.t-preview{grid-column:2 / 4;color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.thread.unread .t-preview{color:var(--ink-2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--court);flex:none;box-shadow:0 0 0 3px var(--court-soft);opacity:0;transform:scale(.4);transition:opacity .2s,transform .2s var(--ease)}
+.thread.unread .dot{opacity:1;transform:none}
+.thread:not(.unread) .dot{width:0;margin-right:-6px;box-shadow:none}
+.pin{width:12px;height:12px;color:var(--faint);flex:none}
+.typing{display:inline-flex;gap:3px;align-items:center;vertical-align:middle;margin-right:6px}
+.typing i{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+.thread.arriving{animation:arrive .6s var(--ease) both}
+@keyframes arrive{from{opacity:0;transform:translateY(-14px);max-height:0;padding-top:0;padding-bottom:0}to{opacity:1;transform:none;max-height:90px}}
+.list-foot{border-top:1px solid var(--line);padding:12px 18px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.list-foot a{text-decoration:none;color:var(--ink-2)}
+.list-foot a:hover{color:var(--court)}
+
+/* ---------- reader ---------- */
+.reader{position:relative}
+.r-head{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);min-height:62px}
+.back{display:none;border:0;background:transparent;width:32px;height:32px;border-radius:8px;cursor:pointer;place-items:center;margin-left:-8px}
+.back:hover{background:var(--well)}
+.r-title{font-weight:600;font-size:14.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-sub{font-size:12.5px;color:var(--muted)}
+.r-actions{margin-left:auto;display:flex;gap:6px}
+.ghost{border:1px solid var(--line);background:var(--pane);height:30px;padding:0 10px;border-radius:8px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;transition:border-color .15s,background .15s}
+.ghost:hover{border-color:var(--line-strong);background:var(--well)}
+.ghost svg{width:14px;height:14px}
+.r-body{flex:1;overflow:auto;scroll-behavior:smooth}
+.r-inner{max-width:700px;margin:0 auto;padding:34px 32px 40px}
+.r-inner.enter{animation:fadeup .35s var(--ease) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.subject{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.02;letter-spacing:-.015em;margin:0 0 6px}
+.subject em{font-style:italic;color:var(--court)}
+.meta{color:var(--muted);font-size:13px;margin-bottom:30px;display:flex;gap:14px;flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+
+.msg{display:grid;grid-template-columns:32px 1fr;gap:0 14px;margin-bottom:22px}
+.msg + .msg.cont{margin-top:-12px}
+.msg .av{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:50% 16%}
+.msg.cont .av{visibility:hidden;height:0}
+.who{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:baseline;margin-bottom:3px}
+.who time{font-weight:400;color:var(--faint);font-size:12px}
+.msg.cont .who{display:none}
+.bubble{font-size:15px;line-height:1.62;color:var(--ink-2)}
+.bubble p{margin:0 0 10px}
+.bubble p:last-child{margin-bottom:0}
+.bubble strong{color:var(--ink);font-weight:600}
+.bubble a{color:var(--court);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(20,104,75,.35)}
+.bubble a:hover{text-decoration-color:currentColor}
+code{font-family:var(--mono);font-size:12.5px;background:var(--well);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+figure{margin:14px 0 4px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:12px;color:var(--muted);padding:9px 12px;background:var(--well);border-top:1px solid var(--line)}
+figure.portrait{max-width:300px}
+figure.portrait img{aspect-ratio:4/4.4;object-fit:cover;object-position:50% 22%}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{padding:14px 14px 12px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:32px;line-height:1;color:var(--ink);letter-spacing:-.01em}
+.stat span{font-size:12px;color:var(--muted)}
+
+.quote{margin:14px 0 4px;padding:4px 0 4px 16px;border-left:2px solid var(--court);font-family:var(--serif);font-size:23px;line-height:1.25;color:var(--ink)}
+
+.log{list-style:none;padding:0;margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.log li{display:grid;grid-template-columns:62px 1fr;gap:14px;padding:11px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.log li:first-child{border-top:0}
+.log .yr{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:1px}
+.log b{color:var(--ink);font-weight:600}
+.log span{display:block;color:var(--muted)}
+
+/* mini vespin mock */
+.mock{margin:14px 0 4px;border-radius:12px;background:var(--ink);color:#e9ecef;padding:14px;font-size:12.5px;box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.mock-top{display:flex;justify-content:space-between;color:#9aa3ad;font-size:11.5px;margin-bottom:10px}
+.mock-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.04);margin-top:6px}
+.mock-row b{font-weight:500;color:#fff}
+.mock-row time{color:#7d8792;font-size:11px}
+.mock-row span{grid-column:1/3;color:#a9b2bb}
+.mock-row .pill{display:inline-block;margin-top:6px;margin-right:6px;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.14);font-size:11px;color:#dfe5ea}
+.mock-row .pill.rec{background:var(--ball);color:#1b2400;border-color:transparent}
+
+/* notch mock */
+.notch-stage{margin:14px 0 4px;border-radius:12px;height:150px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 140% at 30% 0%,#2a3540 0%,#11161b 60%);box-shadow:0 0 0 1px var(--line)}
+.notch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:200px;height:30px;background:#000;border-radius:0 0 16px 16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:11.5px;transition:width .5s var(--ease),height .5s var(--ease)}
+.notch-stage.open .notch{width:360px;height:74px;border-radius:0 0 22px 22px;flex-direction:column;gap:4px}
+.notch .n-line{opacity:0;transition:opacity .3s .2s;color:#cfd6dc;font-size:12px}
+.notch-stage.open .n-line{opacity:1}
+.notch .n-dot{width:7px;height:7px;border-radius:50%;background:var(--ball);box-shadow:0 0 10px var(--ball)}
+.notch .n-top{display:flex;align-items:center;gap:8px}
+.notch-stage small{position:absolute;bottom:10px;left:14px;color:#8a949e;font-size:11.5px}
+
+/* ask card */
+.ask{margin:6px 0 0 46px;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--pane);box-shadow:0 8px 24px -16px rgba(15,18,21,.25)}
+.ask-q{padding:14px 16px 12px;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.ask-q .ic{width:22px;height:22px;border-radius:6px;background:var(--court-soft);color:var(--court);display:grid;place-items:center;flex:none}
+.ask-q .ic svg{width:13px;height:13px}
+.opts{list-style:none;margin:0;padding:6px}
+.opt{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:10px 10px;border-radius:9px;text-decoration:none;color:var(--ink);cursor:pointer;transition:background .12s}
+.opt:hover,.opt:focus-visible{background:var(--well)}
+.opt .k{font-family:var(--mono);font-size:11px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line-strong);color:var(--muted)}
+.opt:hover .k{border-color:var(--court);color:var(--court)}
+.opt b{font-weight:500;font-size:14px;display:block}
+.opt span{font-size:12.5px;color:var(--muted)}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--court-soft);color:var(--court);font-weight:500;white-space:nowrap}
+
+/* composer */
+.composer{border-top:1px solid var(--line);padding:12px 16px;background:var(--pane)}
+.composer form{max-width:700px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line-strong);border-radius:12px;padding:8px 8px 8px 14px;transition:border-color .15s,box-shadow .15s}
+.composer form:focus-within{border-color:var(--court);box-shadow:0 0 0 3px var(--court-soft)}
+.composer textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:14px;line-height:1.45;padding:6px 0;max-height:120px;background:transparent;color:var(--ink)}
+.composer textarea::placeholder{color:var(--faint)}
+.send{height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--ink);color:#fff;font-weight:500;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.send:hover{background:#000}
+.send:disabled{opacity:.35;cursor:default}
+.composer .hint{max-width:700px;margin:6px auto 0;font-size:11.5px;color:var(--faint)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:8px 14px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s var(--ease);z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .app{grid-template-columns:52px 300px 1fr}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;padding:0;gap:0;height:auto;min-height:100dvh}
+  .rail{flex-direction:row;padding:10px 14px;gap:4px;position:sticky;top:0;background:var(--app);z-index:3;border-bottom:1px solid var(--line)}
+  .mono{margin:0 8px 0 0;width:32px;height:32px;font-size:18px}
+  .rail .spacer{flex:1}
+  .rail .rail-btn.nav{display:none}
+  .rail .me{margin:0 0 0 4px;width:30px;height:30px}
+  .rail-btn .tip{display:none}
+  .pane{border-radius:0;box-shadow:none}
+  .list{min-height:calc(100dvh - 53px)}
+  .list-head .kbd-hint{display:none}
+  .reader{position:fixed;inset:0;z-index:10;transform:translateX(100%);transition:transform .35s var(--ease);visibility:hidden}
+  body.reading .reader{transform:none;visibility:visible}
+  body.reading{overflow:hidden}
+  .back{display:grid}
+  .r-head{padding:10px 14px;min-height:56px}
+  .r-actions .ghost .lbl{display:none}
+  .r-inner{padding:24px 18px 32px}
+  .subject{font-size:36px}
+  .ask{margin-left:0}
+  .stats b{font-size:26px}
+  .composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .composer .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Site">
+    <a class="mono" href="#hello" aria-label="Dean Stratakos, home">D</a>
+    <a class="rail-btn nav" href="#hello" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg><span class="tip">Inbox</span></a>
+    <a class="rail-btn nav" href="https://vespin.dev" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/></svg><span class="tip">vespin.dev</span></a>
+    <div class="spacer"></div>
+    <a class="rail-btn" href="https://x.com/DeanStratakos" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.2 21H2.1l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z"/></svg><span class="tip">X</span></a>
+    <a class="rail-btn" href="https://www.linkedin.com/in/dean-stratakos/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4z"/></svg><span class="tip">LinkedIn</span></a>
+    <a class="rail-btn" href="https://github.com/dastratakos" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span class="tip">GitHub</span></a>
+    <a class="rail-btn" href="mailto:dastratakos@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg><span class="tip">dastratakos@gmail.com</span></a>
+    <img class="me" src="headshot.jpg" alt="Dean Stratakos">
+  </nav>
+
+  <section class="pane list" aria-label="Threads">
+    <header class="list-head">
+      <h1>Dean Stratakos</h1>
+      <span class="count" id="count"></span>
+      <span class="kbd-hint"><kbd>j</kbd><kbd>k</kbd> to move</span>
+    </header>
+    <ul class="threads" id="threads" role="list"></ul>
+    <footer class="list-foot">
+      <span>Co-founder &amp; CTO, <a href="https://vespin.dev" target="_blank" rel="noopener">Vespin</a></span>
+      <span>SF / NYC</span>
+    </footer>
+  </section>
+
+  <section class="pane reader" aria-live="polite" aria-label="Thread">
+    <header class="r-head">
+      <button class="back" id="back" aria-label="Back to inbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div style="min-width:0">
+        <div class="r-title" id="r-title"></div>
+        <div class="r-sub" id="r-sub"></div>
+      </div>
+      <div class="r-actions">
+        <button class="ghost" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.4"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg><span class="lbl">Copy link</span></button>
+      </div>
+    </header>
+    <div class="r-body" id="r-body"><div class="r-inner" id="r-inner"></div></div>
+    <div class="composer">
+      <form id="reply">
+        <label for="reply-text" class="visually-hidden" style="position:absolute;left:-9999px">Reply to Dean</label>
+        <textarea id="reply-text" rows="1" placeholder="Reply to Dean…"></textarea>
+        <button class="send" type="submit" disabled>Send <kbd style="background:transparent;border-color:rgba(255,255,255,.3);color:#fff">⌘↵</kbd></button>
+      </form>
+      <div class="hint">Replies open in your mail app, addressed to me.</div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const EMAIL = "dastratakos@gmail.com";
+const ico = {
+  ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+  pin:'<svg class="pin" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-3 1-3.5 3.5L15 18l-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5.5.5L15 6z"/></svg>'
+};
+
+const threads = [
+  {
+    id:"hello", pinned:true, title:"Hi, I’m Dean", date:"2026-11-26",
+    glyph:{img:"headshot.jpg"}, sub:"Dean Stratakos to you",
+    preview:"I build tools for builders. Right now that’s Vespin, an inbox for your coding agents.",
+    subject:'Hi, I’m <em>Dean</em>.',
+    meta:["Co-founder & CTO, Vespin","YC Spring 2026","SF / NYC"],
+    msgs:[
+      `<p>I’m co-founder and CTO of <a href="https://vespin.dev" target="_blank" rel="noopener">Vespin</a>, the unified workspace for teams and their coding agents. We were in Y Combinator’s Spring 2026 batch.</p>
+       <p>Before that I spent two and a half years at <strong>Five Rings</strong> building trading systems and the firm’s in-house coding agent. Before <em>that</em>, Stanford: CS, and a lot of hours on a tennis court.</p>`,
+      `<figure class="portrait"><img src="headshot.jpg" alt="Dean smiling at Kiyomizu-dera in Kyoto at sunset"><figcaption>Kiyomizu-dera, Kyoto</figcaption></figure>`,
+      `<p>This site is an inbox, because that’s what I build. Every thread on the left is a part of the story. Open any of them, or start here:</p>`
+    ],
+    ask:{q:"Where do you want to start?", opts:[
+      {k:1,t:"What I’m building",d:"Vespin, and how it began as Stage",href:"#vespin",rec:true},
+      {k:2,t:"How I got here",d:"Five Rings, Apple, Citadel, Quadric",href:"#five-rings"},
+      {k:3,t:"Off the clock",d:"Tennis, boxing, the abacus",href:"#tennis"}
+    ]}
+  },
+  {
+    id:"vespin", title:"Vespin", date:"2026-11-20",
+    glyph:{text:"V",cls:"dark"}, sub:"Charles Pan, Dean Stratakos",
+    preview:"The unified workspace for teams and agents. Agents only post when something needs you.",
+    subject:"An inbox for your <em>coding agents</em>.",
+    meta:["YC P26","Team of 2","vespin.dev"],
+    msgs:[
+      `<p>Coding agents are good now. The hard part is keeping a dozen of them moving without babysitting each one. <strong>Vespin</strong> is where your team and your agents work side by side, day and night.</p>`,
+      `<div class="mock" aria-hidden="true">
+         <div class="mock-top"><span>Inbox</span><span>2 need you</span></div>
+         <div class="mock-row"><b>Weekly digest email</b><time>25m</time><span>Verify the digest’s sender domain. 3 steps left.</span></div>
+         <div class="mock-row"><b>Teammate invitations</b><time>40m</time><span>Run the memberships migration on preview?<br><i class="pill rec">Approve</i><i class="pill">Decline</i></span></div>
+       </div>`,
+      `<p>Agents only post to your inbox when something actually needs your attention: a decision, a to-do only a human can do, something ready to look at. Teammates can jump into any thread with an @mention. You can run agents on your own Claude or Codex plan, check in from the Mac app or your phone, and start work from Slack or the <code>vespin</code> CLI.</p>
+       <p>This site is laid out the same way, which is either a tribute or a very long product demo.</p>`
+    ],
+    ask:{q:"Want to try it?", opts:[
+      {k:1,t:"Open vespin.dev",d:"See the product",href:"https://vespin.dev",ext:true,rec:true},
+      {k:2,t:"Read our YC profile",d:"ycombinator.com/companies/vespin",href:"https://www.ycombinator.com/companies/vespin",ext:true},
+      {k:3,t:"How it started",d:"From Stage to Vespin",href:"#stage"}
+    ]}
+  },
+  {
+    id:"stage", title:"From Stage to Vespin", date:"2026-06-10",
+    glyph:{text:"St"}, sub:"Demo Day, presented by Dean",
+    preview:"We started with code review: pull requests split into chapters you read in order.",
+    subject:"Code review, <em>in chapters</em>.",
+    meta:["Launched during the batch","Free for open source"],
+    msgs:[
+      `<p>We started as <strong>Stage</strong>. Agents were writing more code than any team could read, and GitHub’s review UI hadn’t really changed in a decade. Stage split every pull request into small, ordered chapters, told you what changed in each one and what to double-check, and synced everything back to GitHub.</p>
+       <p>Reviewing a PR felt like reading a book instead of a pile of paragraphs.</p>`,
+      `<div class="stats"><div class="stat"><b>500</b><span>weekly active users</span></div><div class="stat"><b>+70%</b><span>week over week</span></div><div class="stat"><b>OSS</b><span>free for open source</span></div></div>`,
+      `<p>Teams like Legora and n8n rolled it out, and I got to present it at Demo Day. Stage taught us where the real bottleneck sits now: people and agents need one place to hand work back and forth. That place is Vespin.</p>`
+    ]
+  },
+  {
+    id:"charles", title:"Charles", date:"2026-06-03",
+    glyph:{text:"CP",cls:"court"}, sub:"Co-founder & CEO",
+    preview:"We met in our very first class at Stanford and have been building together since.",
+    subject:"Best friend, <em>co-founder</em>.",
+    meta:["Stanford, day one","Roommates in New York"],
+    msgs:[
+      `<p>Charles Pan and I met in our very first class freshman year at Stanford. We ended up taking every class together, worked at the same trading firm after graduating, and were roommates in New York before YC.</p>
+       <p>We’d always talked about starting a company. When Pete Koomen told us we’d be in the next batch, we quit our jobs and started building.</p>`,
+      `<div class="quote">“Most of the work is talking to users and figuring out what people actually want. The engineering is often the easy part.”</div>`,
+      `<p>Couldn’t imagine a better person to build this with. He fenced; I played tennis. We both like keeping score.</p>`
+    ]
+  },
+  {
+    id:"luke", title:"Luke", date:"2026-08-18",
+    glyph:{text:"L",cls:"ball"}, sub:"Open source side project",
+    preview:"An engineering manager for your coding agents that lives in your Mac notch.",
+    subject:"A manager that lives in <em>your notch</em>.",
+    meta:["Open source","macOS"],
+    msgs:[
+      `<p><strong>Luke</strong> is a small open-source Mac app. It watches your coding-agent sessions, speaks up when one needs you, and relays your instructions back. It works with whatever setup you already have.</p>`,
+      `<div class="notch-stage" id="notch" aria-hidden="true">
+         <div class="notch"><div class="n-top"><i class="n-dot"></i><span>Luke</span></div><div class="n-line">“The migration agent is waiting on you.”</div></div>
+         <small>Hover or tap to wake it</small>
+       </div>`,
+      `<p>Same idea as Vespin, shrunk down to one person and one laptop: the agents do the work, and you only hear about the parts that need a human.</p>`
+    ]
+  },
+  {
+    id:"five-rings", title:"Five Rings", date:"2026-02-01",
+    glyph:{text:"5R"}, sub:"Software Developer, Aug 2023 – Feb 2026",
+    preview:"Trading systems in C++ and Python, and the firm’s in-house coding agent.",
+    subject:"Fast systems, <em>careful releases</em>.",
+    meta:["New York","Aug 2023 – Feb 2026"],
+    msgs:[
+      `<p>At Five Rings I built high-performance trading systems in C++ and Python: order-placing robots, asset pricing engines, market-data bridges, and message transport. Code that runs real money teaches you to plan releases and rollbacks with the same care as the code.</p>`,
+      `<p>I also built the firm’s <strong>in-house coding agent</strong> on AWS Bedrock, used by developers, traders, and quants across the firm. That’s where I saw firsthand how much work agents can do, and how much of it still waits on a person.</p>`,
+      `<div class="stats"><div class="stat"><b>24</b><span>interns I ran in 2024</span></div><div class="stat"><b>11</b><span>mentors coordinated</span></div><div class="stat"><b>C++</b><span>lectures on architecture</span></div></div>`,
+      `<p>I left in February 2026 to start Vespin.</p>`
+    ]
+  },
+  {
+    id:"tennis", title:"Stanford tennis", date:"2021-05-01",
+    glyph:{text:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/></svg>'}, sub:"Varsity men’s tennis, 2018 – 2022",
+    preview:"Playing since I was five. 2021 Pac-12 Champions with Stanford.",
+    subject:"The training <em>nobody watches</em>.",
+    meta:["Pac-12 Champions, 2021","ITA Scholar-Athlete ×3"],
+    msgs:[
+      `<figure><img src="backhand.jpg" alt="Dean hitting a two-handed backhand in Stanford red"><figcaption>Two-handed backhand, Stanford</figcaption></figure>`,
+      `<p>I’ve played tennis since I was five. I captained Saratoga High to an undefeated season, then played four years of varsity at Stanford, where we won the 2021 Pac-12 title. My sister Monica and brother Luke played too, so practice was never hard to find.</p>`,
+      `<div class="quote">“The most important training you put in is the training you do when no one is watching you.”</div>`,
+      `<p>That was a team principle at Stanford. It turns out to be most of what building a startup is.</p>`
+    ]
+  },
+  {
+    id:"earlier", title:"Earlier work", date:"2023-06-01",
+    glyph:{text:"’19"}, sub:"Internships and projects",
+    preview:"Apple three times, Citadel, Quadric, and a few apps I shipped along the way.",
+    subject:"The <em>long</em> version.",
+    meta:["2019 – 2023"],
+    msgs:[
+      `<ul class="log">
+        <li><span class="yr">2023</span><div><b>Stanford, CS 142</b><span>Course assistant for Web Applications. MS in CS (AI) the same year.</span></div></li>
+        <li><span class="yr">2022</span><div><b>Apple, Siri Information Intelligence</b><span>Shipped three Siri personalization features across five teams.</span></div></li>
+        <li><span class="yr">2021</span><div><b>Citadel, Market Connectivity</b><span>Redesigned TCP recovery between market gateway and connector nodes.</span></div></li>
+        <li><span class="yr">2020</span><div><b>Apple, Algorithms R&amp;D</b><span>Per-pixel parallax for iPhone video from LiDAR depth; homography estimation.</span></div></li>
+        <li><span class="yr">2020</span><div><b>Apple, Core OS Platform Triage</b><span>ML clustering of duplicate kernel panic reports, 84–89% ARI.</span></div></li>
+        <li><span class="yr">2019</span><div><b>Quadric</b><span>Wrote six CNN layers from scratch for a custom edge-AI chip, the summer after freshman year.</span></div></li>
+      </ul>`,
+      `<p>Along the way: <strong>Classy</strong>, a social app for courses that shipped on the App Store and Play Store; a <a href="https://github.com/dastratakos/Homography-Estimation" target="_blank" rel="noopener">homography estimator</a>; a Q-learning scheduler for a local tennis shop’s racquet stringing; and the matching algorithm for Stanford’s Athlete Mingle.</p>`
+    ]
+  },
+  {
+    id:"offcourt", title:"Off the clock", date:"2025-09-01",
+    glyph:{text:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>'}, sub:"Things I do for fun",
+    preview:"Boxing, the abacus, and a long-running latte art photo log.",
+    subject:"Small, <em>stubborn</em> hobbies.",
+    meta:["Boxing","Abacus","Latte art","Español"],
+    msgs:[
+      `<p>I box. I keep sharp with the abacus. As an intern I kept a photo log of my latte art until it got good enough to stop documenting. I speak Spanish at a professional level, and I still play tennis whenever I can find a court.</p>
+       <p>The common thread is that I like things you get better at by doing them every day.</p>`
+    ]
+  },
+  {
+    id:"say-hi", title:"Say hi", date:"now", arrives:true,
+    glyph:{text:"@",cls:"court"}, sub:"Dean is waiting on you",
+    preview:"Got a minute? Pick one and I’ll see it.",
+    subject:"Your <em>move</em>.",
+    meta:["Usually replies within a day"],
+    msgs:[
+      `<p>If you’re building with agents, thinking about joining a small team, or just want to trade notes on tennis, I’d like to hear from you.</p>`
+    ],
+    ask:{q:"How do you want to reach me?", opts:[
+      {k:1,t:"Email",d:EMAIL,href:"mailto:"+EMAIL,rec:true},
+      {k:2,t:"X",d:"@DeanStratakos",href:"https://x.com/DeanStratakos",ext:true},
+      {k:3,t:"LinkedIn",d:"in/dean-stratakos",href:"https://www.linkedin.com/in/dean-stratakos/",ext:true},
+      {k:4,t:"GitHub",d:"dastratakos",href:"https://github.com/dastratakos",ext:true}
+    ]}
+  }
+];
+
+/* ---------- state ---------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mobile = () => matchMedia("(max-width:760px)").matches;
+const NOW = new Date();
+const read = new Set(JSON.parse(sessionStorage.getItem("ds-read")||"[]"));
+let order = [], current = null, arrived = false;
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function rel(d){
+  if(d==="now") return "now";
+  const then = new Date(d+"T12:00:00");
+  const days = Math.max(0,Math.round((NOW-then)/864e5));
+  if(days<1) return "today";
+  if(days<7) return days+"d";
+  if(days<60) return Math.round(days/7)+"w";
+  if(days<365) return Math.round(days/30.4)+"mo";
+  return Math.floor(days/365)+"y";
+}
+function abs(d){
+  if(d==="now") return "Just now";
+  return new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"});
+}
+function glyphHTML(g){
+  if(g.img) return `<span class="glyph"><img src="${g.img}" alt=""></span>`;
+  return `<span class="glyph ${g.cls||""}" aria-hidden="true">${g.text}</span>`;
+}
+function visible(){ return threads.filter(t=>!t.arrives||arrived); }
+function sorted(){
+  const v = visible();
+  const pinned = v.filter(t=>t.pinned), rest = v.filter(t=>!t.pinned);
+  rest.sort((a,b)=> (b.date==="now"?9e15:Date.parse(b.date)) - (a.date==="now"?9e15:Date.parse(a.date)));
+  return [...pinned,...rest];
+}
+
+function renderList(animId){
+  order = sorted();
+  const ul = $("#threads");
+  ul.innerHTML = order.map(t=>{
+    const unread = !read.has(t.id);
+    const typing = t.id===animId && !reduce;
+    return `<li><a class="thread ${unread?"unread":""} ${t.id===animId?"arriving":""}" href="#${t.id}" data-id="${t.id}" ${t.id===current?'aria-current="true"':""}>
+      ${glyphHTML(t.glyph)}
+      <span class="t-title"><span class="dot" aria-hidden="true"></span>${t.pinned?ico.pin:""}<span style="overflow:hidden;text-overflow:ellipsis">${t.title}</span>${unread?'<span class="visually-hidden" style="position:absolute;left:-9999px">, unread</span>':""}</span>
+      <time class="t-time" datetime="${t.date}" title="${abs(t.date)}">${rel(t.date)}</time>
+      <span class="t-preview" data-preview>${typing?'<span class="typing" aria-label="typing"><i></i><i></i><i></i></span>Dean is typing…':esc(t.preview)}</span>
+    </a></li>`;
+  }).join("");
+  updateCount();
+}
+function updateCount(){
+  const n = visible().filter(t=>!read.has(t.id)).length;
+  $("#count").innerHTML = n ? `<b>${n}</b> unread` : "All caught up";
+}
+
+function renderThread(t){
+  const inner = $("#r-inner");
+  $("#r-title").textContent = t.title;
+  $("#r-sub").textContent = t.sub;
+  const msgs = t.msgs.map((m,i)=>`
+    <div class="msg ${i?"cont":""}">
+      <img class="av" src="headshot.jpg" alt="">
+      <div><div class="who">Dean Stratakos <time>${abs(t.date)}</time></div><div class="bubble">${m}</div></div>
+    </div>`).join("");
+  const ask = t.ask ? `
+    <div class="ask" role="group" aria-label="${esc(t.ask.q)}">
+      <div class="ask-q"><span class="ic">${ico.ask}</span>${t.ask.q}</div>
+      <ul class="opts">${t.ask.opts.map(o=>`<li><a class="opt" href="${o.href}" ${o.ext?'target="_blank" rel="noopener"':""} data-k="${o.k}">
+        <span class="k">${o.k}</span><span><b>${o.t}</b><span>${o.d}</span></span>${o.rec?'<span class="tag">Recommended</span>':""}</a></li>`).join("")}</ul>
+    </div>` : "";
+  inner.innerHTML = `<h2 class="subject">${t.subject}</h2>
+    <div class="meta">${t.meta.map(m=>`<span>${m}</span>`).join("")}</div>${msgs}${ask}`;
+  inner.classList.remove("enter"); void inner.offsetWidth; inner.classList.add("enter");
+  $("#r-body").scrollTop = 0;
+  const notch = $("#notch");
+  if(notch){
+    const open=()=>notch.classList.add("open"), close=()=>notch.classList.remove("open");
+    notch.addEventListener("mouseenter",open); notch.addEventListener("mouseleave",close);
+    notch.addEventListener("click",()=>notch.classList.toggle("open"));
+    if(!reduce) setTimeout(open,700); else open();
+  }
+  $("#reply-text").placeholder = `Reply to “${t.title}”…`;
+}
+
+function open(id, {fromHash=false, focusReader=false}={}){
+  let t = threads.find(x=>x.id===id && (!x.arrives||arrived));
+  if(!t) t = threads[0];
+  current = t.id;
+  read.add(t.id); sessionStorage.setItem("ds-read",JSON.stringify([...read]));
+  document.querySelectorAll(".thread").forEach(a=>{
+    if(a.dataset.id===t.id){a.setAttribute("aria-current","true");a.classList.remove("unread")}
+    else a.removeAttribute("aria-current");
+  });
+  updateCount();
+  renderThread(t);
+  if(!fromHash && location.hash!=="#"+t.id) history.replaceState(null,"","#"+t.id);
+  if(mobile() && (fromHash || focusReader)) document.body.classList.add("reading");
+  document.title = (t.id==="hello"?"Dean Stratakos":t.title+" — Dean Stratakos");
+}
+
+/* ---------- events ---------- */
+$("#threads").addEventListener("click",e=>{
+  const a = e.target.closest(".thread"); if(!a) return;
+  e.preventDefault();
+  history.pushState(null,"","#"+a.dataset.id);
+  open(a.dataset.id,{fromHash:true});
+});
+addEventListener("hashchange",()=>{
+  const id = location.hash.slice(1);
+  if(id && threads.some(t=>t.id===id)) open(id,{fromHash:true});
+});
+// in-thread links to other threads
+document.addEventListener("click",e=>{
+  const a = e.target.closest('.r-inner a[href^="#"]'); if(!a) return;
+  e.preventDefault(); const id=a.getAttribute("href").slice(1);
+  history.pushState(null,"","#"+id); open(id,{fromHash:true});
+  document.querySelector(`.thread[data-id="${id}"]`)?.scrollIntoView({block:"nearest"});
+});
+$("#back").addEventListener("click",()=>{document.body.classList.remove("reading");});
+
+function move(d){
+  const i = order.findIndex(t=>t.id===current);
+  const n = order[Math.min(order.length-1,Math.max(0,i+d))];
+  if(n && n.id!==current){
+    history.replaceState(null,"","#"+n.id); open(n.id);
+    document.querySelector(`.thread[data-id="${n.id}"]`)?.scrollIntoView({block:"nearest"});
+  }
+}
+addEventListener("keydown",e=>{
+  const typing = /TEXTAREA|INPUT/.test(document.activeElement.tagName);
+  if(typing){
+    if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();$("#reply").requestSubmit();}
+    if(e.key==="Escape") document.activeElement.blur();
+    return;
+  }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key==="j"||e.key==="ArrowDown"){e.preventDefault();move(1)}
+  else if(e.key==="k"||e.key==="ArrowUp"){e.preventDefault();move(-1)}
+  else if(e.key==="Escape"){document.body.classList.remove("reading")}
+  else if(e.key==="r"){e.preventDefault();$("#reply-text").focus()}
+  else if(/^[1-9]$/.test(e.key)){
+    const o = document.querySelector(`.opt[data-k="${e.key}"]`); if(o) o.click();
+  }
+});
+
+/* composer */
+const ta = $("#reply-text"), sendBtn = $("#reply .send");
+ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px";sendBtn.disabled=!ta.value.trim();});
+$("#reply").addEventListener("submit",e=>{
+  e.preventDefault(); const body = ta.value.trim(); if(!body) return;
+  const t = threads.find(x=>x.id===current);
+  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Re: "+t.title)}&body=${encodeURIComponent(body)}`;
+  ta.value=""; ta.dispatchEvent(new Event("input")); toast("Opening your mail app");
+});
+
+/* copy link */
+$("#copy").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(location.href); toast("Link copied"); }
+  catch{ toast(location.href); }
+});
+let tt; function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),1800);}
+
+/* ---------- boot ---------- */
+const startId = location.hash.slice(1);
+if(startId==="say-hi") arrived = true;
+renderList();
+open(threads.some(t=>t.id===startId)?startId:"hello",{fromHash:!!startId && startId!=="hello"});
+
+// the one orchestrated moment: a new thread arrives
+if(!arrived){
+  setTimeout(()=>{
+    arrived = true;
+    renderList("say-hi");
+    if(reduce){ return; }
+    setTimeout(()=>{
+      const p = document.querySelector('.thread[data-id="say-hi"] [data-preview]');
+      if(p){ p.style.transition="opacity .25s"; p.style.opacity=0;
+        setTimeout(()=>{p.textContent=threads.find(t=>t.id==="say-hi").preview;p.style.opacity=1;},250); }
+    },1900);
+  }, reduce?0:1100);
+}
+</script>
+</body>
+</html>

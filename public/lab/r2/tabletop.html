@@ -115,7 +115,7 @@
   .card li a:hover span { color: var(--ink); }
   .card li a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
-  /* abacus */
+  /* abacus: a soroban, vertical rods, one heaven bead and four earth beads */
   .abacus { cursor: grab; }
   .abacus .frame {
     position: relative; border-radius: 6px; padding: 12px;
@@ -125,30 +125,37 @@
     box-shadow: var(--shadow-rest), inset 0 1px 0 rgba(255,255,255,.12);
   }
   .obj.dragging .abacus-frame-shadow { box-shadow: var(--shadow-drag); }
-  .abacus .inner { background: #ebe8e1; border-radius: 2px; box-shadow: inset 0 1px 3px rgba(0,0,0,.25); padding: 6px 0; }
-  .rod {
-    display: grid; grid-template-columns: 52px 1fr; align-items: center; height: 34px; width: 100%;
-    background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; touch-action: pan-y;
-    position: relative;
+  .abacus .inner {
+    position: relative; display: flex; padding: 0 2px;
+    background: #ebe7de; border-radius: 2px; box-shadow: inset 0 1px 4px rgba(0,0,0,.28);
   }
-  .rod:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 2px; }
-  .rod .yr { font-size: 11.5px; font-variant-numeric: tabular-nums; color: #6b6258; text-align: center; letter-spacing: .02em; border-right: 2px solid #c9c2b5; height: 100%; display: grid; place-items: center; transition: color .3s; }
-  .rod[aria-pressed="true"] .yr { color: var(--ink); font-weight: 500; }
-  .rod.active .yr { color: var(--ink); }
-  .rod .track { position: relative; height: 100%; margin: 0 12px 0 8px; }
-  .rod .track::before { content: ""; position: absolute; left: -8px; right: -12px; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(180deg, #d4c193, var(--brass) 60%, #8e7a52); }
+  .abacus .beam {
+    position: absolute; left: 0; right: 0; top: 48px; height: 8px; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, #e6d7b0, #cdb987 55%, #a99266);
+    box-shadow: 0 1px 2px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .rod { position: relative; flex: 1 1 0; min-width: 0; height: 164px; touch-action: pan-y; outline: none; }
+  .rod.live { cursor: pointer; touch-action: none; }
+  .rod.live:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); border-radius: 3px; }
+  .rod .stick {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px;
+    background: linear-gradient(90deg, #a48d60, #e3d4ad 50%, #9c855a);
+  }
+  .rod .dot {
+    position: absolute; left: 50%; top: 50px; width: 4px; height: 4px; margin-left: -2px; z-index: 3;
+    border-radius: 50%; background: #3b2e24; pointer-events: none;
+  }
   .bead {
-    position: absolute; top: 50%; width: 20px; height: 27px; margin-top: -13.5px; border-radius: 10px / 13.5px;
-    background:
-      radial-gradient(60% 40% at 38% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 70%),
-      linear-gradient(90deg, #121212, #3a3936 45%, #1a1a19);
-    box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.4);
-    transition: left .5s cubic-bezier(.3,1.25,.4,1), background .35s;
+    position: absolute; left: 50%; width: 36px; height: 20px; margin-left: -18px; top: 0; z-index: 1;
+    filter: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.38));
+    transition: top .38s cubic-bezier(.3,1.18,.45,1);
   }
-  .rod.active .bead {
+  .bead i {
+    position: absolute; inset: 0; display: block;
+    clip-path: polygon(0 50%, 24% 0, 76% 0, 100% 50%, 76% 100%, 24% 100%);
     background:
-      radial-gradient(60% 40% at 38% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
-      linear-gradient(90deg, var(--optic-edge), var(--optic) 45%, #c4d13a);
+      radial-gradient(40% 55% at 42% 22%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, #4e3d31 0%, #2c221b 47%, #140f0b 53%, #261d17 100%);
   }
   .slip {
     margin: -6px 18px 0 30px; padding: 26px 26px 20px; transform: rotate(-1.2deg);
@@ -156,7 +163,14 @@
   }
   .slip .when { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
   .slip .y { font-family: var(--serif); font-size: 40px; line-height: 1; }
-  .slip .count { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .slip .nav { display: flex; gap: 6px; }
+  .slip .nav button {
+    width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(29,28,26,.16); background: rgba(255,255,255,.5); color: var(--ink);
+  }
+  .slip .nav button:hover:not(:disabled) { background: rgba(255,255,255,.9); }
+  .slip .nav button:disabled { opacity: .35; cursor: default; }
+  .slip .nav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .slip h2 { font-size: 16px; font-weight: 600; margin: 6px 0 2px; }
   .slip .sub { font-size: 13px; color: var(--ink-3); margin: 0 0 12px; }
   .slip ul { list-style: none; padding: 0; margin: 0; }
@@ -209,7 +223,9 @@
     .letter h1 { font-size: 42px; }
     .letter p { font-size: 15.5px; }
     .abacus { width: min(420px, calc(100vw - 24px)); cursor: default; }
-    .rod { height: 46px; grid-template-columns: 50px 1fr; }
+    .abacus .inner { padding: 0; }
+    .rod.extra { display: none; }
+    .slip .nav button { width: 44px; height: 44px; }
     .slip { margin: -6px 10px 0 16px; padding: 22px 20px 18px; }
     .card li a { min-height: 44px; }
     .card ul { gap: 0 14px; }
@@ -258,9 +274,9 @@
     </div>
   </figure>
 
-  <section class="obj abacus" data-id="abacus" data-x="966" data-y="80" style="--w:404px; --r:.8deg" aria-label="Abacus. Each row is a year of Dean's life.">
+  <section class="obj abacus" data-id="abacus" data-x="966" data-y="80" style="--w:404px; --r:.8deg" aria-label="Soroban. The rods show a year of Dean's life.">
     <div class="frame abacus-frame-shadow">
-      <div class="inner" id="rods" role="group" aria-label="Years. Slide a row's beads to read that year."></div>
+      <div class="inner" id="rods" role="group" aria-label="Soroban showing a year"><span class="beam" aria-hidden="true"></span></div>
     </div>
     <div class="slip surface paper-fiber" aria-live="polite">
       <div class="slip-body" id="slip"></div>
@@ -488,93 +504,147 @@
       'Building Vespin, a workspace for teams and their coding agents.',
       'Open-sourced Luke, a manager for your agents that lives in the Mac notch.' ] },
   ];
-  const TOTAL = YEARS.reduce((n, y) => n + y.f.length, 0);
-  const BW = 20;
+  const YS = YEARS.map(d => +d.y);
+  const RODS = 9, BH = 20, BEAM = 48, TOPPAD = 6, EARTH0 = BEAM + 8 + 1;
+  const PLACE_NAMES = ['Ones', 'Tens', 'Hundreds', 'Thousands'];
   const rodsEl = document.getElementById('rods');
   const slip = document.getElementById('slip');
-  const counted = YEARS.map(() => false);
-  let active = -1;
+  const rods = [];      // index 0 = ones (rightmost)
+  const digits = new Array(RODS).fill(0);
+  let idx = YEARS.length - 1, shown = 0, pending = null;
 
-  YEARS.forEach((d, i) => {
-    const b = document.createElement('button');
-    b.className = 'rod';
-    b.type = 'button';
-    b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', `${d.y}, ${d.t}. ${d.f.length} beads.`);
-    b.innerHTML = `<span class="yr">${d.y}</span><span class="track">${d.f.map(() => '<span class="bead"></span>').join('')}</span>`;
-    rodsEl.appendChild(b);
+  for (let k = RODS - 1; k >= 0; k--) {
+    const r = document.createElement('div');
+    r.className = 'rod' + (k >= 7 ? ' extra' : '') + (k <= 1 ? ' live' : '');
+    r.innerHTML = '<span class="stick"></span>' + (k % 3 === 0 ? '<span class="dot"></span>' : '') +
+      '<span class="bead heaven"><i></i></span>' + [0,1,2,3].map(() => '<span class="bead earth"><i></i></span>').join('');
+    if (k <= 1) {
+      r.tabIndex = 0;
+      r.setAttribute('role', 'slider');
+      r.setAttribute('aria-label', `${PLACE_NAMES[k]} rod`);
+      r.setAttribute('aria-valuemin', '0');
+      r.setAttribute('aria-valuemax', '9');
+      wireRod(r, k);
+    } else r.setAttribute('aria-hidden', 'true');
+    rodsEl.appendChild(r);
+    rods[k] = r;
+  }
 
-    let sx = null, handled = false;
-    b.addEventListener('pointerdown', e => { sx = e.clientX; handled = false; b.setPointerCapture(e.pointerId); });
-    b.addEventListener('pointermove', e => {
-      if (sx == null || handled) return;
-      const dx = (e.clientX - sx) / scale;
-      if (dx > 16) { setCounted(i, true); handled = true; }
-      else if (dx < -16) { setCounted(i, false); handled = true; }
-    });
-    b.addEventListener('pointerup', () => { sx = null; });
-    b.addEventListener('pointercancel', () => { sx = null; });
-    b.addEventListener('click', () => {
-      if (handled) { handled = false; return; }
-      if (!counted[i]) setCounted(i, true);
-      else if (active === i) setCounted(i, false);
-      else setActive(i);
-    });
-    b.addEventListener('keydown', e => {
-      const rods = [...rodsEl.children];
-      if (e.key === 'ArrowRight') { e.preventDefault(); setCounted(i, true); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); setCounted(i, false); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); rods[Math.min(rods.length - 1, i + 1)].focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); rods[Math.max(0, i - 1)].focus(); }
-    });
-  });
+  function beadTops(d) {
+    const five = d >= 5, e = d % 5;
+    const heaven = five ? BEAM - BH - 1 : TOPPAD;
+    const earth = [0,1,2,3].map(j => EARTH0 + (j < e ? j : j + 1) * BH);
+    return { heaven, earth };
+  }
+  function drawRod(k) {
+    const t = beadTops(digits[k]);
+    const r = rods[k];
+    r.querySelector('.heaven').style.top = t.heaven + 'px';
+    r.querySelectorAll('.earth').forEach((b, j) => b.style.top = t.earth[j] + 'px');
+    if (k <= 1) { r.setAttribute('aria-valuenow', digits[k]); r.setAttribute('aria-valuetext', `${PLACE_NAMES[k]}: ${digits[k]}`); }
+  }
+  function show(n) {
+    shown = n;
+    for (let k = 0; k < RODS; k++) { digits[k] = Math.floor(n / 10 ** k) % 10; drawRod(k); }
+    rodsEl.setAttribute('aria-label', `Soroban showing ${n}`);
+  }
 
-  function place(i) {
-    const rod = rodsEl.children[i];
-    const beads = rod.querySelectorAll('.bead');
-    const n = beads.length;
-    beads.forEach((bd, j) => {
-      bd.style.transitionDelay = (counted[i] ? (n - 1 - j) : j) * 45 + 'ms';
-      bd.style.left = counted[i] ? `calc(100% - ${(n - j) * BW}px)` : `${j * BW}px`;
+  // Snap any number to the nearest year that has a story, in the direction it moved.
+  function resolve(c, cur) {
+    if (c >= cur) { const f = YS.find(y => y >= c); return f ?? YS[YS.length - 1]; }
+    const f = [...YS].reverse().find(y => y <= c); return f ?? YS[0];
+  }
+  function tryNumber(c) {
+    const target = resolve(c, YS[idx]);
+    clearTimeout(pending);
+    if (target !== c && !reduce.matches) {
+      show(c);                                    // let the beads move first...
+      pending = setTimeout(() => setYear(YS.indexOf(target), true), 320);  // ...then settle on a real year
+    } else setYear(YS.indexOf(target), true);
+  }
+  function setYear(i, animate) {
+    const changed = i !== idx;
+    idx = Math.max(0, Math.min(YEARS.length - 1, i));
+    show(YS[idx]);
+    if (changed || !animate) renderSlip(animate);
+  }
+
+  function wireRod(r, k) {
+    const place = 10 ** k;
+    const withDigit = d => YS[idx] - digits[k] * place + d * place;
+    function nearest(clientY) {
+      const y = clientY - r.getBoundingClientRect().top;
+      if (y < BEAM + 4) return { heaven: true };
+      const t = beadTops(digits[k]).earth;
+      let best = 0;
+      t.forEach((top, j) => { if (Math.abs(top + BH / 2 - y) < Math.abs(t[best] + BH / 2 - y)) best = j; });
+      return { j: best };
+    }
+    let start = null;
+    r.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      start = { y: e.clientY, hit: nearest(e.clientY), done: false };
+      r.setPointerCapture(e.pointerId);
+      e.stopPropagation();
     });
-    rod.setAttribute('aria-pressed', String(counted[i]));
+    r.addEventListener('pointermove', e => {
+      if (!start || start.done) return;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dy) < 10) return;
+      start.done = true;
+      const d = digits[k], five = d >= 5 ? 5 : 0, ea = d % 5;
+      let nd;
+      if (start.hit.heaven) nd = dy > 0 ? ea + 5 : ea;                       // pull toward the beam to add five
+      else nd = five + (dy < 0 ? Math.max(ea, start.hit.j + 1) : Math.min(ea, start.hit.j));
+      if (nd !== d) tryNumber(withDigit(nd));
+    });
+    r.addEventListener('pointerup', () => {
+      if (start && !start.done) {
+        const d = digits[k], five = d >= 5 ? 5 : 0, ea = d % 5;
+        const nd = start.hit.heaven ? (five ? ea : ea + 5) : five + (start.hit.j < ea ? start.hit.j : start.hit.j + 1);
+        tryNumber(withDigit(nd));
+      }
+      start = null;
+    });
+    r.addEventListener('pointercancel', () => { start = null; });
+    r.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); if (digits[k] < 9) tryNumber(YS[idx] + place); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (digits[k] > 0) tryNumber(YS[idx] - place); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setYear(idx + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setYear(idx - 1, true); }
+      else if (e.key === 'Home') { e.preventDefault(); setYear(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); setYear(YEARS.length - 1, true); }
+    });
   }
-  function setCounted(i, v) {
-    if (counted[i] === v) { if (v) setActive(i); return; }
-    counted[i] = v;
-    place(i);
-    if (v) setActive(i);
-    else if (active === i) {
-      let next = -1;
-      for (let k = YEARS.length - 1; k >= 0; k--) if (counted[k]) { next = k; break; }
-      setActive(next);
-    } else renderSlip();
-  }
-  function setActive(i) {
-    active = i;
-    [...rodsEl.children].forEach((r, k) => r.classList.toggle('active', k === i));
-    renderSlip(true);
-  }
+
+  const chev = dir => `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'M8.5 3L4.5 7l4 4' : 'M5.5 3l4 4-4 4'}"/></svg>`;
   function renderSlip(animate) {
-    const n = YEARS.reduce((s, d, k) => s + (counted[k] ? d.f.length : 0), 0);
-    const html = active < 0
-      ? `<div class="when"><span class="y">&nbsp;</span><span class="count">${n} of ${TOTAL} beads counted</span></div>
-         <p class="empty">Slide a row of beads to read that year.</p>
-         <p class="hint">Every bead is something I built, shipped, or won.</p>`
-      : (() => { const d = YEARS[active]; return `
-         <div class="when"><span class="y">${d.y}</span><span class="count">${n} of ${TOTAL} beads counted</span></div>
-         <h2>${d.t}</h2><p class="sub">${d.s}</p>
-         <ul>${d.f.map(x => `<li>${x}</li>`).join('')}</ul>`; })();
+    const d = YEARS[idx];
+    const html = `
+      <div class="when"><span class="y">${d.y}</span>
+        <span class="nav">
+          <button type="button" data-step="-1" aria-label="Previous year" ${idx === 0 ? 'disabled' : ''}>${chev(-1)}</button>
+          <button type="button" data-step="1" aria-label="Next year" ${idx === YEARS.length - 1 ? 'disabled' : ''}>${chev(1)}</button>
+        </span></div>
+      <h2>${d.t}</h2><p class="sub">${d.s}</p>
+      <ul>${d.f.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="hint">The soroban reads the year. Move the beads on the two right rods, or use the arrows.</p>`;
     if (animate && !reduce.matches) {
       slip.classList.add('swap');
       setTimeout(() => { slip.innerHTML = html; slip.classList.remove('swap'); }, 160);
     } else slip.innerHTML = html;
   }
+  slip.addEventListener('click', e => {
+    const b = e.target.closest('button[data-step]');
+    if (b) setYear(idx + Number(b.dataset.step), true);
+  });
 
-  YEARS.forEach((_, i) => place(i));
+  // Start with a cleared frame, then slide the beads to 2026 once the desk is in view.
+  idx = YEARS.length - 1;
+  show(0);
   renderSlip();
   fit();
-  setTimeout(() => setCounted(YEARS.length - 1, true), reduce.matches ? 0 : 700);
+  setTimeout(() => show(YS[idx]), reduce.matches ? 0 : 700);
 })();
 </script>
 </body>

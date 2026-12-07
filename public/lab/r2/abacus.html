@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  @property --x { syntax: '<number>'; inherits: true; initial-value: 8; }
 
   :root {
     --paper: #f4f4f2;
@@ -75,43 +74,55 @@
   .years-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
   .hint { color: var(--muted); font-size: 15px; margin: 0; }
 
-  .rod {
-    --pad: 22px;
-    position: relative; height: 96px; margin-top: clamp(32px, 5vw, 56px);
-    cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-    outline: none;
+  .soroban-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 88px);
+    align-items: center; margin-top: clamp(32px, 5vw, 56px);
   }
-  .rod:focus-visible::after { content: ""; position: absolute; inset: -6px -10px; border: 1.5px solid var(--ink); border-radius: 12px; pointer-events: none; }
-  .rod.dragging { cursor: grabbing; }
-  .rod-line { position: absolute; left: 0; right: 0; top: 34px; height: 1px; background: var(--ink); }
-  .rod-line::before, .rod-line::after { content: ""; position: absolute; top: -12px; width: 1px; height: 25px; background: var(--ink); }
-  .rod-line::before { left: 0; } .rod-line::after { right: 0; }
-  .pos { left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--i) / 8); }
-
-  .bead {
-    position: absolute; top: 34px; width: 22px; height: 12px; margin: -6px 0 0 -11px;
-    border-radius: 50%; border: 1px solid var(--ink); background: var(--paper);
-    transition: background-color .22s var(--ease), transform .3s var(--ease);
+  .sb {
+    --bh: 24px; --bw: 40px; --rodw: 54px; --pad: 14px;
+    --h1: calc(var(--bh) * 2 + 8px); --h2: calc(var(--bh) * 5 + 8px); --beam: 4px;
   }
-  .bead.on { background: var(--ink); }
-  .cursor {
-    position: absolute; top: 34px; left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--x) / 8);
-    width: 34px; height: 18px; margin: -9px 0 0 -17px; border-radius: 50%;
-    background: var(--accent); border: 1px solid var(--ink);
-    box-shadow: 0 6px 14px -8px rgba(20, 20, 20, .55);
-    transition: --x .55s var(--spring), transform .2s var(--ease);
+  .soroban {
+    position: relative; display: grid; grid-template-columns: repeat(7, var(--rodw));
+    padding: var(--pad); border: 1px solid var(--ink); border-width: 2px 1px; border-radius: 3px;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .beam {
+    position: absolute; left: 0; right: 0; top: calc(var(--pad) + var(--h1)); height: var(--beam);
+    border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--paper);
     z-index: 2; pointer-events: none;
   }
-  .rod.dragging .cursor { transition: transform .2s var(--ease); transform: scale(1.12); }
-  .rod.instant .cursor { transition: none; }
-
-  .labels { position: absolute; left: 0; right: 0; top: 60px; height: 24px; margin: 0; padding: 0; list-style: none; }
-  .labels li {
-    position: absolute; transform: translateX(-50%); font-size: 13px; line-height: 24px;
-    font-variant-numeric: tabular-nums; color: var(--muted); transition: color .2s; white-space: nowrap;
+  .rodcol { position: relative; height: calc(var(--h1) + var(--beam) + var(--h2)); outline: none; }
+  .rodcol::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--ink-2); }
+  .rodcol.live { cursor: pointer; touch-action: none; }
+  .rodcol.live:focus-visible::after { content: ""; position: absolute; inset: -6px 1px; border: 1.5px solid var(--ink); border-radius: 8px; pointer-events: none; }
+  .rodcol:not(.live) .b polygon { stroke: var(--muted); }
+  .rodcol:not(.live)::before { background: var(--hair); }
+  .dot { position: absolute; left: 50%; top: calc(var(--h1) + var(--beam) / 2); width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--ink); z-index: 3; }
+  .b {
+    position: absolute; left: 50%; top: 1.5px; width: var(--bw); height: calc(var(--bh) - 3px); margin-left: calc(var(--bw) / -2);
+    transform: translateY(var(--y, 0px)); transition: transform .42s var(--ease); z-index: 1;
   }
-  .labels li.cur { color: var(--ink); font-weight: 600; }
-  .labels .short { display: none; }
+  .b svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .b polygon { fill: var(--paper); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .25s var(--ease); }
+  .b.on polygon { fill: var(--ink); }
+  .rodcol.ones .b.on polygon { fill: var(--accent); }
+  .soroban.instant .b, .soroban.instant .b polygon { transition: none; }
+  .places { display: grid; grid-template-columns: repeat(7, var(--rodw)); padding: 0 calc(var(--pad) + 1px); margin-top: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+
+  .side .how { margin: 0 0 22px; color: var(--ink-2); font-size: 16px; line-height: 1.6; max-width: 40ch; }
+  .steps { display: flex; gap: 10px; margin-bottom: 18px; }
+  .steps button, .yearlist button {
+    font: inherit; color: var(--ink); background: none; border: 1px solid var(--hair); border-radius: 999px;
+    min-height: 44px; padding: 0 16px; cursor: pointer; font-variant-numeric: tabular-nums;
+    transition: border-color .2s var(--ease), background-color .2s var(--ease);
+  }
+  .steps button:hover, .yearlist button:hover { border-color: var(--ink); }
+  .steps button:disabled { opacity: .35; cursor: default; border-color: var(--hair); }
+  .yearlist { list-style: none; margin: 0 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px; }
+  .yearlist button { min-width: 44px; padding: 0 8px; font-size: 14px; color: var(--ink-2); border-color: transparent; }
+  .yearlist button[aria-current="true"] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+  .yearlist .short { display: none; }
 
   .panels { display: grid; margin-top: clamp(28px, 4vw, 48px); }
   .panel {
@@ -180,19 +191,19 @@
     h1.name em { display: block; }
     .hero-body { grid-template-columns: 1fr; gap: 32px; margin-top: 28px; }
     .portrait { max-width: 260px; }
-    .rod { --pad: 16px; height: 92px; margin-left: -4px; margin-right: -4px; }
-    .labels .full { display: none; }
-    .labels .short { display: inline; }
-    .labels li { font-size: 13px; }
-    .bead { width: 18px; height: 10px; margin: -5px 0 0 -9px; }
-    .cursor { width: 30px; height: 16px; margin: -8px 0 0 -15px; }
+    .soroban-row { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+    .sb { --rodw: 41px; --bw: 31px; --bh: 22px; --pad: 8px; }
+    .side { justify-self: stretch; }
+    .yearlist { gap: 2px 4px; }
+    .yearlist .full { display: none; }
+    .yearlist .short { display: inline; }
     .yr { font-size: 72px; margin-bottom: 4px; }
     ul.things li { grid-template-columns: 1fr; gap: 2px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .cursor, .bead, .panel, .panel.active, .reveal { transition: none !important; }
+    .b, .b polygon, .panel, .panel.active, .reveal { transition: none !important; }
     .reveal { opacity: 1; transform: none; }
   }
 </style>
@@ -229,14 +240,24 @@
     <section id="years" aria-labelledby="years-title">
       <div class="years-head">
         <h2 id="years-title">The years</h2>
-        <p class="hint">Slide the bead or tap a year.</p>
+        <p class="hint">Push the beads, or pick a year.</p>
       </div>
 
-      <div class="rod" id="rod" role="slider" tabindex="0" aria-label="Year" aria-valuemin="2018" aria-valuemax="2026" aria-valuenow="2026" aria-valuetext="2026, Vespin" aria-controls="panels">
-        <div class="rod-line"></div>
-        <div id="beads"></div>
-        <div class="cursor" aria-hidden="true"></div>
-        <ol class="labels" id="labels" aria-hidden="true"></ol>
+      <div class="soroban-row">
+        <div class="sb">
+          <div class="soroban" id="soroban" role="group" aria-label="Soroban showing the year">
+            <div class="beam" aria-hidden="true"></div>
+          </div>
+          <div class="places" id="places" aria-hidden="true"></div>
+        </div>
+        <div class="side">
+          <p class="how">The year is counted on a soroban, the abacus I learned on. Each rod is one digit. A bead counts when it touches the bar: the one above is five, the four below are one each.</p>
+          <div class="steps">
+            <button type="button" id="prev">Earlier</button>
+            <button type="button" id="next">Later</button>
+          </div>
+          <ol class="yearlist" id="yearlist" aria-label="Years"></ol>
+        </div>
       </div>
 
       <div class="panels" id="panels" aria-live="polite"></div>
@@ -277,7 +298,7 @@
       <div class="split">
         <h2 id="else-title">Elsewhere</h2>
         <ul class="things">
-          <li><b>The abacus</b><span>How I keep my arithmetic sharp. Hence the rod above.</span></li>
+          <li><b>The abacus</b><span>How I keep my arithmetic sharp. Hence the soroban above.</span></li>
           <li><b>Boxing</b><span>Another way to train, on the days off the court.</span></li>
           <li><b>Latte art</b><span>Started at an internship, with a photo log of the progress.</span></li>
           <li><b>Spanish</b><span>Professional working proficiency, and always practicing.</span></li>
@@ -301,7 +322,7 @@
 
   <footer class="end">
     <span>Dean Stratakos, 2026</span>
-    <span>Nine beads, one rod.</span>
+    <span>Counted on a soroban.</span>
   </footer>
 </div>
 
@@ -330,36 +351,78 @@
   const N = YEARS.length, LAST = N - 1;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const rod = document.getElementById('rod');
-  const beadsEl = document.getElementById('beads');
-  const labelsEl = document.getElementById('labels');
+  const sb = document.getElementById('soroban');
   const panelsEl = document.getElementById('panels');
+  const listEl = document.getElementById('yearlist');
+  const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+  const MIN = YEARS[0].y, MAX = YEARS[LAST].y;
 
-  const beads = YEARS.map((d, i) => {
-    const b = document.createElement('span');
-    b.className = 'bead pos'; b.style.setProperty('--i', i);
-    beadsEl.appendChild(b); return b;
-  });
-  const labels = YEARS.map((d, i) => {
-    const li = document.createElement('li');
-    li.className = 'pos'; li.style.setProperty('--i', i);
-    li.innerHTML = `<span class="full">${d.y}</span><span class="short">’${String(d.y).slice(2)}</span>`;
-    labelsEl.appendChild(li); return li;
-  });
+  // Seven rods, read right to left. The four on the right hold the year.
+  const RODS = 7, PLACE = [null, null, null, 1000, 100, 10, 1];
+  const NAMES = { 1000: 'Thousands', 100: 'Hundreds', 10: 'Tens', 1: 'Ones' };
+  const BEAD = '<svg viewBox="0 0 40 16" preserveAspectRatio="none" aria-hidden="true"><polygon points="1,8 12,1 28,1 39,8 28,15 12,15"/></svg>';
+  const rods = [];
+  for (let r = 0; r < RODS; r++) {
+    const col = document.createElement('div');
+    col.className = 'rodcol';
+    const live = PLACE[r] !== null;
+    if (live) {
+      col.classList.add('live');
+      if (PLACE[r] === 1) col.classList.add('ones');
+      col.tabIndex = 0;
+      col.setAttribute('role', 'spinbutton');
+      col.setAttribute('aria-label', NAMES[PLACE[r]] + ' rod');
+    }
+    if ((RODS - 1 - r) % 3 === 0) { const d = document.createElement('span'); d.className = 'dot'; col.appendChild(d); }
+    const heaven = document.createElement('span'); heaven.className = 'b'; heaven.innerHTML = BEAD; col.appendChild(heaven);
+    const earth = [0, 1, 2, 3].map(() => { const e = document.createElement('span'); e.className = 'b'; e.innerHTML = BEAD; col.appendChild(e); return e; });
+    sb.appendChild(col);
+    rods.push({ col, heaven, earth, place: PLACE[r], digit: 0 });
+  }
+  document.getElementById('places').innerHTML = PLACE.map(p => `<span>${p ? (p === 1000 ? '1k' : p) : ''}</span>`).join('');
+
   const panels = YEARS.map((d) => {
     const p = document.createElement('article');
     p.className = 'panel'; p.id = 'y' + d.y;
     p.innerHTML = `<div class="yr">${d.y}</div><div><h3>${d.t}</h3><p class="where">${d.w}</p><p class="body">${d.b}</p></div>`;
     panelsEl.appendChild(p); return p;
   });
+  const yearBtns = YEARS.map((d, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button"><span class="full">${d.y}</span><span class="short">’${String(d.y).slice(2)}</span></button>`;
+    const btn = li.firstChild;
+    btn.setAttribute('aria-label', `${d.y}, ${d.t}`);
+    btn.addEventListener('click', () => settle(i));
+    listEl.appendChild(li); return btn;
+  });
 
-  let x = LAST;        // continuous bead position, 0..LAST
-  let idx = -1;        // selected year index
-
-  function paint(pos) {
-    rod.style.setProperty('--x', pos);
-    beads.forEach((b, i) => b.classList.toggle('on', i <= pos + 0.12));
+  // Geometry, read from CSS so the phone layout can use taller beads.
+  function dims() {
+    const cs = getComputedStyle(sb.parentElement);
+    const bh = parseFloat(cs.getPropertyValue('--bh')) || 18;
+    return { bh, h1: bh * 2 + 8, beam: 4, h2: bh * 5 + 8 };
   }
+  let G = dims();
+
+  function paintRod(rod) {
+    const d = rod.digit, up = d >= 5, k = d % 5, { bh, h1, beam, h2 } = G;
+    rod.heaven.style.setProperty('--y', (up ? h1 - bh - 1 : 3) + 'px');
+    rod.heaven.classList.toggle('on', up);
+    const e0 = h1 + beam;
+    rod.earth.forEach((el, j) => {
+      const on = j < k;
+      const y = on ? e0 + 1 + j * bh : e0 + h2 - (4 - j) * bh - 3;
+      el.style.setProperty('--y', y + 'px');
+      el.classList.toggle('on', on);
+    });
+    if (rod.place) { rod.col.setAttribute('aria-valuenow', d); rod.col.setAttribute('aria-valuetext', `${NAMES[rod.place]}: ${d}`); }
+  }
+  function show(year) {
+    rods.forEach(r => { r.digit = r.place ? Math.floor(year / r.place) % 10 : 0; paintRod(r); });
+  }
+  function read() { return rods.reduce((n, r) => n + (r.place ? r.digit * r.place : 0), 0); }
+
+  let idx = -1;
   function select(i, { push = true } = {}) {
     i = Math.max(0, Math.min(LAST, i));
     if (i === idx) return;
@@ -370,93 +433,106 @@
       p.toggleAttribute('inert', !on);
       p.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
-    labels.forEach((l, k) => l.classList.toggle('cur', k === i));
-    const d = YEARS[i];
-    rod.setAttribute('aria-valuenow', d.y);
-    rod.setAttribute('aria-valuetext', `${d.y}, ${d.t}`);
-    if (push) history.replaceState(null, '', '#' + d.y);
+    yearBtns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    prevBtn.disabled = i === 0; nextBtn.disabled = i === LAST;
+    if (push) history.replaceState(null, '', '#' + YEARS[i].y);
   }
   function settle(i, animate = true) {
     i = Math.max(0, Math.min(LAST, i));
-    rod.classList.toggle('instant', !animate || reduce);
-    x = i; paint(x); select(i);
+    sb.classList.toggle('instant', !animate || reduce);
+    show(YEARS[i].y); select(i);
+  }
+  // After a bead moves: clamp to the years with a story, and let the beads follow.
+  function commit() {
+    const v = read();
+    const y = Math.max(MIN, Math.min(MAX, v));
+    let best = 0;
+    YEARS.forEach((d, k) => { if (Math.abs(d.y - y) < Math.abs(YEARS[best].y - y)) best = k; });
+    sb.classList.toggle('instant', reduce);
+    if (v !== YEARS[best].y) setTimeout(() => show(YEARS[best].y), reduce ? 0 : 260);
+    select(best);
+    if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
+  }
+  function setDigit(rod, d) {
+    d = Math.max(0, Math.min(9, d));
+    if (d === rod.digit) return false;
+    sb.classList.remove('instant');
+    rod.digit = d; paintRod(rod); return true;
   }
 
-  // Geometry: map a clientX to a continuous bead position.
-  function posFromClientX(cx) {
-    const r = rod.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(rod).getPropertyValue('--pad')) || 20;
-    const f = (cx - r.left - pad) / (r.width - 2 * pad);
-    return Math.max(0, Math.min(LAST, f * LAST));
-  }
+  prevBtn.addEventListener('click', () => settle(idx - 1));
+  nextBtn.addEventListener('click', () => settle(idx + 1));
 
-  // Pointer: tap a year, or drag the bead along the rod. Vertical swipes still scroll the page.
-  let start = null, dragging = false, lastTick = -1;
-  rod.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    dragging = false;
-    // Grabbing the bead itself starts a drag right away (mouse and pen).
-    if (e.pointerType !== 'touch') { rod.setPointerCapture(e.pointerId); }
-  });
-  rod.addEventListener('pointermove', (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    const dx = e.clientX - start.x, dy = e.clientY - start.y;
-    if (!dragging) {
-      if (Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) {
-        dragging = true;
-        try { rod.setPointerCapture(e.pointerId); } catch (_) {}
-        rod.classList.add('dragging', 'instant');
-      } else return;
-    }
-    x = posFromClientX(e.clientX);
-    paint(x);
-    const near = Math.round(x);
-    if (near !== lastTick) {
-      lastTick = near;
-      select(near);
-      if (navigator.vibrate && e.pointerType === 'touch') navigator.vibrate(6);
-    }
-  });
-  function end(e) {
-    if (!start || e.pointerId !== start.id) return;
-    const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-    rod.classList.remove('dragging');
-    if (dragging) {
-      rod.classList.remove('instant');
-      settle(Math.round(x));
-    } else if (e.type === 'pointerup' && moved < 10) {
-      rod.classList.remove('instant');
-      settle(Math.round(posFromClientX(e.clientX)));
-    }
-    start = null; dragging = false; lastTick = -1;
-  }
-  rod.addEventListener('pointerup', end);
-  rod.addEventListener('pointercancel', end);
-  rod.addEventListener('lostpointercapture', (e) => { if (e.target === rod && dragging) end(e); });
+  // Pointer: tap a bead to push it to or away from the bar, or drag along the rod.
+  rods.forEach((rod) => {
+    if (!rod.place) return;
+    const col = rod.col;
+    let start = null, acc = 0, moved = false;
+    col.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      start = { y: e.clientY, id: e.pointerId }; acc = 0; moved = false;
+      try { col.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    col.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dy = e.clientY - start.y;
+      if (!moved && Math.abs(dy) < 8) return;
+      moved = true;
+      const step = G.bh * 0.9;
+      // Up the rod adds ones; down takes them away.
+      while (dy - acc <= -step) { acc -= step; if (setDigit(rod, rod.digit + 1)) commit(); }
+      while (dy - acc >= step) { acc += step; if (setDigit(rod, rod.digit - 1)) commit(); }
+    });
+    const end = (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      if (!moved && e.type === 'pointerup') {
+        const r = col.getBoundingClientRect();
+        const y = e.clientY - r.top;
+        const { bh, h1, beam } = G;
+        const d = rod.digit, up = d >= 5, k = d % 5;
+        let nd = d;
+        if (y < h1 + beam / 2) {
+          nd = up ? d - 5 : d + 5;                 // flip the five bead
+        } else {
+          // Nearest earth bead to the tap
+          const e0 = h1 + beam;
+          let j = 0, best = Infinity;
+          rod.earth.forEach((el, jj) => {
+            const cy = parseFloat(el.style.getPropertyValue('--y')) + bh / 2;
+            if (Math.abs(cy - y) < best) { best = Math.abs(cy - y); j = jj; }
+          });
+          const nk = j < k ? j : j + 1;            // push it (and the ones between) to the bar, or away
+          nd = (up ? 5 : 0) + nk;
+        }
+        if (setDigit(rod, nd)) commit();
+      }
+      start = null;
+    };
+    col.addEventListener('pointerup', end);
+    col.addEventListener('pointercancel', end);
 
-  // Keyboard
-  rod.addEventListener('keydown', (e) => {
-    const k = e.key; let to = null;
-    if (k === 'ArrowRight' || k === 'ArrowUp') to = idx + 1;
-    else if (k === 'ArrowLeft' || k === 'ArrowDown') to = idx - 1;
-    else if (k === 'Home') to = 0;
-    else if (k === 'End') to = LAST;
-    else if (k === 'PageUp') to = idx + 3;
-    else if (k === 'PageDown') to = idx - 3;
-    if (to === null) return;
-    e.preventDefault(); settle(to);
+    // Keyboard: up/down count on this rod, left/right step through the years.
+    col.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowUp') { e.preventDefault(); if (setDigit(rod, rod.digit + 1)) commit(); }
+      else if (k === 'ArrowDown') { e.preventDefault(); if (setDigit(rod, rod.digit - 1)) commit(); }
+      else if (k === 'ArrowRight') { e.preventDefault(); settle(idx + 1); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); settle(idx - 1); }
+      else if (k === 'Home') { e.preventDefault(); settle(0); }
+      else if (k === 'End') { e.preventDefault(); settle(LAST); }
+    });
   });
+
+  addEventListener('resize', () => { const g = dims(); if (g.bh !== G.bh) { G = g; sb.classList.add('instant'); rods.forEach(paintRod); } });
 
   // Deep links: #2021
   function fromHash() {
     const y = parseInt(location.hash.slice(1), 10);
-    const i = YEARS.findIndex(d => d.y === y);
-    return i;
+    return YEARS.findIndex(d => d.y === y);
   }
   addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) settle(i); });
 
-  // First paint, with one quiet moment: the bead counts its way up the rod once.
+  // First paint, with one quiet moment: the year is counted onto the rods, left to right.
   const linked = fromHash();
   if (linked >= 0) {
     settle(linked, false);
@@ -464,19 +540,14 @@
     settle(LAST, false);
     history.replaceState(null, '', location.pathname);
   } else {
-    select(LAST, { push: false });
-    panelsEl.classList.add('hold');
-    rod.classList.add('instant');
-    paint(0);
-    const t0 = performance.now() + 350, dur = 1300;
-    const ease = t => 1 - Math.pow(1 - t, 3);
-    const step = (now) => {
-      const t = Math.max(0, Math.min(1, (now - t0) / dur));
-      x = ease(t) * LAST; paint(x);
-      if (t < 1) requestAnimationFrame(step);
-      else { x = LAST; paint(x); panelsEl.classList.remove('hold'); rod.classList.remove('instant'); }
-    };
-    requestAnimationFrame(step);
+    sb.classList.add('instant'); show(0); select(LAST, { push: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      sb.classList.remove('instant');
+      const target = YEARS[LAST].y;
+      rods.filter(r => r.place).forEach((r, n) => setTimeout(() => {
+        r.digit = Math.floor(target / r.place) % 10; paintRod(r);
+      }, 400 + n * 220));
+    }));
   }
 
   // Gentle reveal for later sections
